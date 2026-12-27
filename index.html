@@ -640,7 +640,8 @@ const SonsOrbille = (() => {
   function lecteur() {
     let ctx = null, bruit = null, glide = null;
     const reglages = defaut(), fichiers = {};
-    const volume = k => reglages[k].volume / 100;
+    let general = 1; // jauge « Bruitages » du back-office
+    const volume = k => reglages[k].volume / 100 * general;
     function preparer() {
       if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return true; }
       try {
@@ -676,6 +677,7 @@ const SonsOrbille = (() => {
     }
     return {
       reglages, preparer,
+      general(v) { general = v; },
       regler(r) { for (const a of ACTIONS) if (r && r[a.k]) Object.assign(reglages[a.k], r[a.k]); if (ctx) brancher(); },
       glisser(v) { // v : vitesse de la bille, en crans par seconde ; se tait dès qu'elle s'arrête
         if (!glide) return;
@@ -945,6 +947,8 @@ const AIRS = { // accords (demi-tons depuis le do), durée d’une croche, chanc
   malin: {pas: .30, chance: .46, timbre: 'triangle', tenue: .5, accords: [[5, 9, 12], [2, 5, 9], [10, 14, 17], [0, 4, 7]], gamme: [0, 2, 5, 7, 9]},
   expert: {pas: .42, chance: .28, timbre: 'sine', tenue: 2.2, accords: [[-3, 0, 4], [-7, -3, 0], [2, 5, 9], [-8, -5, -1]], gamme: [0, 2, 4, 7, 9]}
 };
+// volumes généraux, en % (jauges de la page « Les sons ») ; 100 = le niveau d’origine
+const VOL = Object.assign({musique: 10, effets: 100}, window.FRUBY_VOLUMES || {});
 const MUSIQUE = (() => {
   let ctx = null, sortie = null, suivant = 0, croche = 0, degre = 2, horloge = 0;
   const hz = n => 261.63 * Math.pow(2, n / 12);
@@ -976,20 +980,23 @@ const MUSIQUE = (() => {
     if (voulue()) {
       if (!ctx) {
         const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-        ctx = new C(); sortie = ctx.createGain(); sortie.gain.value = .5; sortie.connect(ctx.destination);
+        ctx = new C(); sortie = ctx.createGain(); sortie.gain.value = .5 * VOL.musique / 100; sortie.connect(ctx.destination);
       }
       if (ctx.state !== 'running') ctx.resume();
       if (!horloge) { horloge = setInterval(composer, 150); composer(); }
     } else if (horloge) { clearInterval(horloge); horloge = 0; ctx.suspend(); }
   }
-  return {regler, etat: () => ({joue: !!horloge, contexte: ctx && ctx.state, air: air_courant(), croche})};
+  const doser = () => { if (sortie) sortie.gain.value = .5 * VOL.musique / 100; };
+  return {regler, doser, etat: () => ({volume: VOL.musique, joue: !!horloge, contexte: ctx && ctx.state, air: air_courant(), croche})};
 })();
 function majMusique() { $('b-musique').classList.toggle('active', !!store.get('fruby-musique', false)); $('b-musique').textContent = store.get('fruby-musique', false) ? 'Musique : oui' : 'Musique : non'; MUSIQUE.regler(); }
 // le téléphone n’autorise le son qu’après un toucher ; on suit aussi la pause et le retour sur la page
 document.addEventListener('pointerup', () => setTimeout(MUSIQUE.regler, 0), true);
 document.addEventListener('visibilitychange', () => MUSIQUE.regler());
 // les choix faits dans le back-office (lanceur du PC seulement)
-if (location.protocol === 'http:') fetch('sons.json', {cache: 'no-store'}).then(r => r.ok && r.json()).then(r => r && lecteur.regler(r)).catch(() => {});
+function reglerSons(r) { lecteur.regler(r); Object.assign(VOL, r && r.volumes); lecteur.general(VOL.effets / 100); MUSIQUE.doser(); }
+lecteur.general(VOL.effets / 100);
+if (location.protocol === 'http:') fetch('sons.json', {cache: 'no-store'}).then(r => r.ok && r.json()).then(r => r && reglerSons(r)).catch(() => {});
 
 /* ---------- partie ---------- */
 let G = null, levelIdx = -1, curCfg = null, idc = 0;
@@ -1798,7 +1805,7 @@ new ResizeObserver(placer).observe($('plateau'));
 { const im = document.querySelector('.marque img'); if (im) { $('logo-jeu').src = im.src; $('logo-jeu').hidden = false; } }
 $('b-snd').addEventListener('click', () => { AU.on = !AU.on; $('b-snd').classList.toggle('coupe', !AU.on); if (AU.on) audioInit(); });
 
-window.orbilleEssai = {avance: n => { for (let i = 0; i < n; i++) { if (G && !G.paused) update(1 / 60); draw(1 / 60); } }, etat: () => G, musique: MUSIQUE.etat, niveau: i => start(LES30[i], i), jouer: c => start(c, -1), sons: r => lecteur.regler(r), grille: grid, fermer: closeSheet, indice: () => { askHint(); return G.hint; }, envoyer: send};
+window.orbilleEssai = {avance: n => { for (let i = 0; i < n; i++) { if (G && !G.paused) update(1 / 60); draw(1 / 60); } }, etat: () => G, musique: MUSIQUE.etat, niveau: i => start(LES30[i], i), jouer: c => start(c, -1), sons: r => reglerSons(r), grille: grid, fermer: closeSheet, indice: () => { askHint(); return G.hint; }, envoyer: send};
 
 // remise à zéro du 27/12/2026 : sur l’appareil qui a un joueur « Steph », on l’efface et les étoiles repartent de zéro
 if (!store.get('fruby-raz-1', 0)) {
