@@ -252,7 +252,7 @@ body.mini .bas .btn[data-act=musique]::before{width:48px;height:48px;font-size:2
   <div id="bot-home" class="bas">
     <div class="go"><button class="niveau" data-act="modes" id="b-niveau" aria-label="Choisir le niveau"></button><button class="btn" data-act="go">GO</button></div>
     <div class="rang">
-      <button class="btn sobre petit" data-act="joueurs" id="b-joueur">Joueur</button>
+      <button class="btn sobre petit" data-act="joueurs" id="b-joueur">Mon profil</button>
       <button class="btn sobre petit" data-act="classement">Classement</button>
       <button class="btn sobre petit" data-act="musique" id="b-musique">Musique</button>
       <button class="btn sobre petit" data-act="rules">Comment jouer</button>
@@ -260,7 +260,7 @@ body.mini .bas .btn[data-act=musique]::before{width:48px;height:48px;font-size:2
     <button class="btn sobre petit" data-act="plein" id="b-plein" hidden>Plein écran</button>
   </div>
   <div id="bot-game" class="bas" hidden>
-    <div class="droite"><button class="btn sobre petit" data-act="hint">Indice</button><button class="btn sobre petit" data-act="joueurs">Joueur</button></div>
+    <div class="droite"><button class="btn sobre petit" data-act="hint">Indice</button><button class="btn sobre petit" data-act="joueurs">Mon profil</button></div>
     <div class="droite"><button class="btn sobre petit" id="b-undo" data-act="undo">Annuler</button><button class="btn sobre petit" id="b-re">Recommencer</button></div>
   </div>
 
@@ -1502,7 +1502,7 @@ const cleEtoiles = () => 'orbille7-etoiles-' + joueur;
 function choisirJoueur(nom) { // test commun : les mêmes plateaux pour tous les prénoms
   joueur = nom; store.set('orbille-joueur', nom); majAccueil();
   LEVELS.splice(0, LEVELS.length, ...TEST);
-  $('b-joueur').textContent = 'Joueur : ' + nom;
+  $('b-joueur').textContent = 'Mon profil';
 }
 const prenoms = () => store.get('orbille-prenoms', []);
 const NIVEAUX_JEU = {
@@ -1517,7 +1517,7 @@ const medaille = m => IMG_NIVEAUX[m] ? '<i class="medaille img" style="backgroun
   : '<i class="medaille ' + m + ' n' + NIVEAUX_JEU[m].nb + '">' + dot(NIVEAUX_JEU[m].fruit).repeat(NIVEAUX_JEU[m].nb) + '</i>';
 function majAccueil() {
   const m = modeChoisi(); $('b-niveau').innerHTML = medaille(m) + '<span>' + NIVEAUX_JEU[m].nom + '</span>';
-  $('b-joueur').textContent = joueur + ' ★ ' + totalEtoiles(joueur);
+  $('b-joueur').textContent = 'Mon profil';
 }
 const somme = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
 const etoilesModes = nom => store.get('fruby-etoiles-' + nom, {});
