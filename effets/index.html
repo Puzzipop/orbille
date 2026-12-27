@@ -36,6 +36,29 @@ body.court .bas{min-height:142px;gap:5px;padding-top:0;padding-bottom:calc(8px +
 body.court .carte{min-height:48px;padding:4px 9px}
 body.court .carte .val{font-size:19px}
 body.court #hint{min-height:22px;font-size:13px}
+/* écrans courts (iPhone 8 avec les barres de Safari…) : toute la largeur, tout le reste se resserre */
+body.mini .haut{flex:none;min-height:0;padding-top:calc(2px + env(safe-area-inset-top,0px))}
+body.mini .barre{height:40px}
+body.mini #goals{margin-top:4px;flex-wrap:nowrap}
+body.mini .but{min-height:30px;gap:6px;padding-right:9px}
+body.mini #plateau{margin:auto 0}
+body.mini.jeu #cv{margin-top:-52px}
+body.mini #debut{top:calc(100% + 2px)}
+body.mini #bot-game{flex:none;min-height:0;position:relative;flex-direction:row;align-items:stretch;gap:5px;padding:2px 8px calc(4px + env(safe-area-inset-bottom,0px))}
+body.mini #bot-game .ligne,body.mini #bot-game .duo{display:contents}
+body.mini #bot-game .carte{min-height:44px;padding:3px 7px;order:2}
+body.mini #bot-game .carte label{letter-spacing:0;margin-bottom:2px;white-space:nowrap}
+body.mini #bot-game .btn{flex:0 0 70px;min-height:44px;font-size:13px;padding:0 4px;order:3}
+body.mini #bot-game .btn[data-act=hint]{order:1;flex-basis:56px}
+body.mini #bagn{display:none}
+body.mini #hint{display:none}
+body.mini #hint.msg{display:flex;position:absolute;left:8px;right:8px;top:0;bottom:2px;z-index:4;border-radius:12px;background:#15161b;pointer-events:none}
+body.mini:not(.jeu) .marque{font-size:38px;margin:2px 0 0}
+body.mini:not(.jeu) .sous{display:none}
+body.mini:not(.jeu) #cv{width:290px;height:336px;margin:-28px auto -6px}
+body.mini:not(.jeu) #plateau{margin:0}
+body.mini #bot-home{flex:1 0 auto;min-height:0;gap:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+body.mini #bot-home .btn{min-height:40px;font-size:15px}
 .haut{flex:1 1 0;min-height:118px;position:relative;z-index:2;padding:58px 16px 0;display:flex;flex-direction:column}
 body.nu .haut{padding-top:calc(10px + env(safe-area-inset-top,0px))}
 body.nu,body.nu #bezel{background:#2b2d33}
@@ -651,9 +674,11 @@ function fit() {
   const nu = innerWidth < 560;
   document.body.classList.toggle('nu', nu);
   let s, h = 874;
-  if (nu) { s = innerWidth / 402; h = clamp(innerHeight / s, 740, 900); s = Math.min(s, innerHeight / h); }
+  // téléphone : toute la largeur et toute la hauteur ; on ne réduit (bandes) que sous 585, écran couché par exemple
+  if (nu) { s = Math.min(innerWidth / 402, innerHeight / 585); h = innerHeight / s; }
   else s = Math.min((innerWidth - 30) / 402, (innerHeight - 30) / 874);
-  document.body.classList.toggle('court', nu && h < 780);
+  document.body.classList.toggle('court', nu && h < 790);
+  document.body.classList.toggle('mini', nu && h < 735);
   bezel.style.height = h + 'px';
   bezel.style.margin = (-h / 2) + 'px 0 0 -201px';
   bezel.style.transform = 'scale(' + s + ')';
@@ -1318,12 +1343,14 @@ function updateHud() {
   $('debut').hidden = !ouverture();
   $('b-undo').textContent = G.cfg.annulations == null ? 'Annuler le coup' : 'Annuler (' + Math.max(0, restantes()) + ')';
   $('next').innerHTML = G.bag.slice(0, 3).map(dot).join('') + '<span id="bagn">' + (G.bag.length ? '+' + G.bag.length : 'vide') + '</span>';
-  $('lab-coups').textContent = G.cfg.coups ? 'Coups restants' : 'Coups';
+  $('lab-coups').textContent = G.cfg.coups ? (document.body.classList.contains('mini') ? 'Restants' : 'Coups restants') : 'Coups';
   $('coups').textContent = G.cfg.coups ? Math.max(0, G.cfg.coups - G.coups) : G.coups;
   $('traps').textContent = G.traps >= 99 ? '∞' : G.traps;
   $('hint').textContent = G.msgT > 0 ? G.msg : G.cfg.tip;
+  $('hint').classList.toggle('msg', G.msgT > 0);
 }
 function setScreen(game) {
+  document.body.classList.toggle('jeu', game);
   $('top-home').hidden = $('bot-home').hidden = game;
   $('top-game').hidden = $('bot-game').hidden = !game;
 }
