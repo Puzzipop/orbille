@@ -30,7 +30,12 @@ html,body{height:100%;margin:0;background:#0b0a09;color:var(--creme);font-family
 body.nu #bezel{border-radius:0;box-shadow:none}
 .ile{position:absolute;top:12px;left:50%;width:122px;height:35px;margin-left:-61px;border-radius:20px;background:#000;z-index:40}
 body.nu .ile{display:none}
-#cv{display:block;width:402px;height:466px;flex:none;touch-action:none}
+#cv{display:block;width:434px;height:503px;margin:-16px 0 0 -16px;flex:none;touch-action:none}
+body.court .haut{min-height:104px}
+body.court .bas{min-height:142px;gap:5px;padding-top:0;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+body.court .carte{min-height:48px;padding:4px 9px}
+body.court .carte .val{font-size:19px}
+body.court #hint{min-height:22px;font-size:13px}
 .haut{flex:1 1 0;min-height:118px;position:relative;z-index:2;padding:58px 16px 0;display:flex;flex-direction:column}
 body.nu .haut{padding-top:calc(10px + env(safe-area-inset-top,0px))}
 body.nu,body.nu #bezel{background:#2b2d33}
@@ -571,7 +576,7 @@ const SonsOrbille = (() => {
 const TAU = Math.PI * 2;
 const {N, PEG, STONE, CHANNELS, EXIT, mod} = Core;
 const CW = 402, CH = 466, CX = 201, CY = 248, K = 1; // vue exactement du dessus
-const MR = 19, GW = 21.5, BR = 194;
+const MR = 20.5, GW = 21.5, BR = 194, ZOOM = 434 / 402;
 const RR = [57, 111, 165];            // rayons des gorges
 const RZ = [0, 0, 0], ZC = 0;
 /* tour de sable : plus on monte vers le centre, plus le sable est clair */
@@ -605,8 +610,9 @@ function fit() {
   const nu = innerWidth < 560;
   document.body.classList.toggle('nu', nu);
   let s, h = 874;
-  if (nu) { s = innerWidth / 402; h = clamp(innerHeight / s, 764, 900); s = Math.min(s, innerHeight / h); }
+  if (nu) { s = innerWidth / 402; h = clamp(innerHeight / s, 740, 900); s = Math.min(s, innerHeight / h); }
   else s = Math.min((innerWidth - 30) / 402, (innerHeight - 30) / 874);
+  document.body.classList.toggle('court', nu && h < 780);
   bezel.style.height = h + 'px';
   bezel.style.margin = (-h / 2) + 'px 0 0 -201px';
   bezel.style.transform = 'scale(' + s + ')';
@@ -614,7 +620,7 @@ function fit() {
 }
 const S0 = fit();
 addEventListener('resize', fit);
-RS = clamp(Math.ceil((window.devicePixelRatio || 1) * S0 * 2) / 2, 1.5, 3);
+RS = clamp(Math.ceil((window.devicePixelRatio || 1) * S0 * ZOOM * 2) / 2, 1.5, 3);
 cv.width = CW * RS; cv.height = CH * RS;
 
 /* ---------- trajectoire d'une rigole : toute droite, d'un trou à l'autre ---------- */
@@ -825,14 +831,16 @@ function stepRings(dt) {
     const held = [...ptrs.values()].some(p => p.mode === 'slide' && p.ring === i);
     for (const it of ptrs.values()) if (it.mode === 'slide' && it.ring === i) {
       // bille lourde : elle suit le doigt avec retard et à vitesse limitée
-      const want = clamp((it.target - it.done) * 9, -4.2, 4.2) * [1, 1.5, 2][i];
+      if (Math.abs(it.target - (it.cible || 0)) > .62) it.cible = Math.round(it.target);
+      const aimant = (it.cible || 0) + (it.target - (it.cible || 0)) * .15;
+      const want = clamp((aimant - it.done) * 11, -4.6, 4.6) * [1, 1.5, 2][i];
       it.v += (want - it.v) * Math.min(1, dt * 11);
       const before = it.m.u;
       pushBy(i, it.m, it.v * dt);
       let moved = it.m.u - before; if (moved > N[i] / 2) moved -= N[i]; if (moved < -N[i] / 2) moved += N[i];
       it.done += moved; it.m.t = it.m.u;
       const cran = Math.round(it.done); if (cran !== (it.cran || 0)) { it.cran = cran; son('cran'); }
-      if (Math.abs(it.v) > .4 && Math.abs(moved) < 1e-6) { it.v = 0; it.target = it.done; }
+      if (Math.abs(it.v) > .4 && Math.abs(moved) < 1e-6) { it.v = 0; it.target = it.done; it.cible = Math.round(it.done); }
       
     }
     if (held) return;
@@ -965,7 +973,7 @@ function startTouch(id, p) {
     const [x, y] = proj(0, 0, ZC);
     if (Math.hypot(p.x - x, p.y - y) < 30) { ptrs.set(id, {mode: 'center', m: c, sx: p.x, sy: p.y, deny: false}); return; }
   }
-  let best = null, bd = 30, bi = 0;
+  let best = null, bd = 36, bi = 0;
   G.rings.forEach((R, i) => R.forEach(m => { if (m.color === undefined) return; const [x, y] = ringPos(i, m.u), d = Math.hypot(p.x - x, p.y - (y)); if (d < bd) { bd = d; best = m; bi = i; } }));
   if (!best) return;
   beginCoup(); G.pre.bille = best;
@@ -1042,10 +1050,11 @@ function askHint() {
 function endTouch(id) {
   const it = ptrs.get(id); if (!it) return; ptrs.delete(id);
   if (it.mode === 'center') { it.m.ox = it.m.oy = 0; return; }
-  if (it.far < 9 && performance.now() - it.when < 450) { if (send(it.ring, it.m)) return; }
-  // le geste se termine sur le cran visé, sans élan
-  const n = N[it.ring], rest = it.target - it.done;
-  if (Math.abs(rest) > .05) pushBy(it.ring, it.m, clamp(Math.round(it.u0 + it.target) - it.m.u - n * Math.round((Math.round(it.u0 + it.target) - it.m.u) / n), -1, 1));
+  if (it.far < 13 && performance.now() - it.when < 450) { if (send(it.ring, it.m)) return; }
+  // le geste se termine sur le cran aimanté (celui que la bille visait), sans élan
+  if (Math.abs(it.target - (it.cible || 0)) > .62) it.cible = Math.round(it.target);
+  const reste = (it.cible || 0) - it.done;
+  if (Math.abs(reste) > .01) pushBy(it.ring, it.m, reste);
   release(it.ring);
 }
 cv.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} startTouch(e.pointerId, toLocal(e)); });
