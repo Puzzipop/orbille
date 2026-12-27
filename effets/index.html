@@ -949,8 +949,8 @@ const AIRS = { // accords (demi-tons depuis le do), durée d’une croche, chanc
 };
 // volumes généraux, en % (jauges de la page « Les sons ») ; 100 = le niveau d’origine
 const VOL = Object.assign({musique: 10, effets: 100}, window.FRUBY_VOLUMES || {});
-// morceaux joués par niveau (déposés dans « Les sons ») ; le 3, le plus reposant, sert pour les trois en attendant les nouveaux
-const PISTES = {tranquille: 'musique_expert.mp3', malin: 'musique_expert.mp3', expert: 'musique_expert.mp3'};
+// morceaux joués par niveau (déposés dans « Les sons »)
+const PISTES = {tranquille: 'musique_tranquille.mp3', malin: 'musique_malin.mp3', expert: 'musique_expert.mp3'};
 const MUSIQUE = (() => {
   const morceaux = {}; let piste = null, source = null, joue = '';
   let ctx = null, sortie = null, suivant = 0, croche = 0, degre = 2, horloge = 0;
