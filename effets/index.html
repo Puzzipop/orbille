@@ -634,9 +634,16 @@ function eclatement(x, y, col, force) {
 function dessineFx(f) {
   const k = f.t / f.life; if (k < 0 || k >= 1) return;
   if (f.k === 'trace') { pose('halo', f.col, f.x, f.y, MR * 2.6 * (1 - k * .6), .55 * (1 - k)); if (f.brille) pose('eclat', '#ffffff', f.x + f.dx, f.y + f.dy, 18 * (1 - k), 1 - k, f.t * 6); }
+  else if (f.k === 'vapeur') { // la bille gonfle en s'effaçant, des bouffées montent
+    const t = SZ * (1.42 + .5 * k), a = Math.max(0, 1 - k * 2.2);
+    if (a > 0) { ctx.save(); ctx.globalAlpha = a; ctx.drawImage(bodySprite(f.color), f.x - t / 2, f.y - t / 2, t, t); ctx.restore(); }
+    for (const b of f.bouffees) { const q = (k - b.d) / (1 - b.d); if (q <= 0) continue;
+      const x = f.x + b.dx * q, y = f.y + b.dy * q, g = MR * b.s * (1 + 1.6 * q);
+      pose('halo', f.col, x, y, g, .75 * (1 - q), b.d * 9 + q); pose('halo', '#ffffff', x, y, g * .65, .6 * (1 - q), b.d * 5 - q); }
+  }
   else if (f.k === 'halo') pose('halo', f.col, f.x, f.y, MR * (3 + 3 * k) * f.force, 1 - k);
   else if (f.k === 'onde') { const t = MR * (2 + 5 * k) * f.force; pose('onde', f.col, f.x, f.y, t, 1 - k); pose('onde', '#ffffff', f.x, f.y, t * .9, .7 * (1 - k), 0, true); }
-  else if (f.k === 'flash') pose('soleil', '#ffffff', f.x, f.y, MR * 6 * f.force * (.6 + k), 1 - k, k, false);
+  else if (f.k === 'flash') pose('soleil', '#ffffff', f.x, f.y, MR * 4.2 * f.force * (.6 + k), .7 * (1 - k), k, false);
   else if (f.k === 'etoile') { const t = f.s * (1 - k * .7); pose('eclat', f.blanc ? '#ffffff' : f.col, f.x, f.y, t * 1.6, 1 - k * k, f.a + f.t * 4); pose('eclat', '#ffffff', f.x, f.y, t * .8, 1 - k, f.a + f.t * 4, true); }
 }
 function encourage(mot, col) { G.cri = {mot, col, t: 0}; }
@@ -1016,6 +1023,8 @@ function doPop() {
     G.rings[i].splice(G.rings[i].indexOf(m), 1);
     const [x, y] = ringPos(i, s);
     eclatement(x, y, m.color === STONE ? '#cfcac0' : VIF[m.color], Math.min(1.7, 1 + .25 * (found.length - 1) + (G.need === 4 ? .25 : 0)));
+    G.fx.push({k: 'vapeur', x, y, t: 0, life: .65, color: m.color, col: m.color === STONE ? '#cfcac0' : VIF[m.color],
+      bouffees: Array.from({length: 7}, () => ({dx: (Math.random() - .5) * 34, dy: -14 - Math.random() * 40, s: .8 + Math.random() * .9, d: Math.random() * .25}))});
   }
   Core.score(G.goals, popped, stones.length);
   trace('X');
@@ -1215,6 +1224,11 @@ function draw(dt) {
       for (const [i, s] of line) { const [x, y] = ringPos(i, s); ctx.fillStyle = 'rgba(255,255,255,' + a + ')'; ctx.beginPath(); ctx.arc(x, y, MR + 4, 0, TAU); ctx.fill(); }
     }
     ctx.restore();
+  }
+  if (G.pops) { // zoom avant du groupe réussi, avec un petit dépassement, et par-dessus les autres
+    const prises = new Set(); for (const ligne of G.pops) for (const [i, c] of ligne) prises.add(at(i, c));
+    const k = clamp(G.popWait / .5, 0, 1) - 1, e = 1 + 2.7 * k * k * k + 1.7 * k * k;
+    for (const d of L) if (prises.has(d.m)) { d.sc = 1 + .42 * e; d.key += 1000; }
   }
   L.sort((p, q) => p.key - q.key);
   for (const d of L) drawMarble(d);
