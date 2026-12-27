@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Orbille">
+<meta name="theme-color" content="#2b2d33">
+<title>Orbille, plateau de billes</title>
+<meta name="claude:search" content="Maquette jouable d'un jeu de réflexion reposant pour téléphone. Sur une tour de sable ronde à trois anneaux, vue du dessus et remplie de billes, on pousse les billes de cran en cran, on les fait descendre ou sortir et on en réunit trois de la même couleur sur un anneau. Niveaux, indice, annulation des coups et laboratoire de difficulté.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+<style>
+/* Écran vertical de téléphone : titre et objectifs en haut, plateau au milieu, réserve et actions en bas. */
+:root{
+  --creme:#f4ecdc; --creme-doux:#b8b2a6; --laiton:#dcc08f; --laiton-sombre:#8d7457; --encre:#241509;
+  --titre:"Outfit","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --texte:var(--titre);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:#0b0a09;color:var(--creme);font-family:var(--texte);overflow:hidden;
+  -webkit-user-select:none;user-select:none;touch-action:none}
+#bezel{position:absolute;left:50%;top:50%;width:402px;height:874px;transform-origin:50% 50%;border-radius:58px;overflow:hidden;
+  display:flex;flex-direction:column;
+  background:radial-gradient(circle at 50% 46%,#3d4049,#2b2d33 55%,#1b1c20);box-shadow:0 0 0 9px #161618,0 0 0 11px #3b3b40,0 40px 90px rgba(0,0,0,.65)}
+body.nu #bezel{border-radius:0;box-shadow:none}
+.ile{position:absolute;top:12px;left:50%;width:122px;height:35px;margin-left:-61px;border-radius:20px;background:#000;z-index:40}
+body.nu .ile{display:none}
+#cv{display:block;width:402px;height:466px;flex:none;touch-action:none}
+.haut{flex:1 1 0;min-height:118px;position:relative;z-index:2;padding:58px 16px 0;display:flex;flex-direction:column}
+body.nu .haut{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+body.nu,body.nu #bezel{background:#2b2d33}
+body.nu #bezel{background:radial-gradient(circle at 50% 46%,#3d4049,#2b2d33 55%,#222328)}
+body.nu .bas{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.bas{flex:1 1 0;min-height:170px;padding:4px 16px 22px;display:flex;flex-direction:column;gap:9px}
+
+#plateau{position:relative;flex:none}
+#debut{position:absolute;left:16px;right:16px;top:2px;z-index:3;padding:7px 12px;border-radius:14px;background:#ffd24a;color:#2a1600;
+  font-size:15px;font-weight:700;line-height:1.2;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.45);pointer-events:none}
+.marque{font-family:var(--titre);font-weight:700;font-size:58px;line-height:1;margin:6px 0 4px;text-align:center;
+  background:linear-gradient(180deg,#faf0d8 10%,#dcc08f 55%,#ab8b62 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sous{font-family:var(--titre);font-size:15px;color:var(--creme-doux);text-align:center;margin:0}
+.btn{font-family:var(--titre);font-weight:600;font-size:19px;border:0;border-radius:15px;min-height:50px;padding:0 14px;cursor:pointer;color:var(--encre);
+  background:linear-gradient(180deg,#f4e3c0,#d9bd8c 60%,#bfa074);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 10px rgba(0,0,0,.4)}
+.btn:active{transform:translateY(1px);filter:brightness(.94)}
+.btn:disabled{opacity:.38;cursor:default}
+.btn.sobre{background:rgba(12,13,17,.45);color:var(--creme);box-shadow:inset 0 0 0 1px rgba(220,192,143,.45)}
+.btn.petit{min-height:44px;font-size:16px}
+.duo{display:flex;gap:9px}.duo .btn{flex:1}
+button:focus-visible{outline:2px solid var(--creme);outline-offset:2px}
+
+.barre{display:flex;align-items:center;gap:8px;height:42px}
+.ic{width:40px;height:40px;border-radius:12px;border:0;background:rgba(12,13,17,.45);box-shadow:inset 0 0 0 1px rgba(220,192,143,.35);
+  color:var(--laiton);display:grid;place-items:center;cursor:pointer;flex:none}
+.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic.coupe{color:#74767e}
+.dessin{display:flex;justify-content:center;align-items:center;gap:8px;margin:12px 0;color:var(--laiton)}
+.dessin .pt,.dessin .trou{width:34px;height:34px;border-radius:50%;margin:0;flex:none}
+.dessin .trou{box-sizing:border-box;border:2px dashed rgba(220,192,143,.6)}
+.dessin span{font-size:26px}
+.dessin.chevron{font-size:40px;line-height:1}
+.tuto-n{text-align:center;opacity:.6;font-size:12px}
+#bilan{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid rgba(220,192,143,.4);background:rgba(0,0,0,.25);color:inherit;font:12px/1.4 monospace;padding:10px;-webkit-user-select:text;user-select:text}
+#pause{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center;background:#15161b;color:#ffe8cd}
+#pause[hidden]{display:none}
+#pause h2{font-family:var(--titre);margin:0}
+#pause p{margin:0}
+#pause .btn{max-width:260px}
+#prenom{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1px solid rgba(220,192,143,.4);background:rgba(0,0,0,.25);color:inherit;font:inherit;-webkit-user-select:text;user-select:text}
+.titre-niv{flex:1;min-width:0;line-height:1.15}
+.titre-niv b{display:block;font-family:var(--titre);font-size:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.titre-niv span{font-size:11px;color:var(--creme-doux);letter-spacing:.08em;text-transform:uppercase}
+.titre-niv #chrono{margin-left:8px;color:var(--laiton);font-variant-numeric:tabular-nums}
+#goals{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.but{display:flex;align-items:center;gap:8px;min-height:36px;padding:2px 12px 2px 8px;border-radius:18px;background:#ffe8cd;color:#3b2408;
+  box-shadow:0 2px 6px rgba(0,0,0,.3);font-variant-numeric:tabular-nums}
+.but small{font-size:12px;font-weight:500;line-height:1.1}
+.but b{font-size:18px;font-weight:700}
+.but .pt{box-shadow:0 0 0 2px #fff,0 2px 4px rgba(0,0,0,.4)}
+.but.fait{background:#23874a;color:#fff}
+.but.fait b::after{content:" ✓"}
+.pt{width:22px;height:22px;border-radius:50%;flex:none;display:inline-block;background-color:var(--c);
+  background-image:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0 7%,rgba(255,255,255,0) 34%),radial-gradient(circle,rgba(0,0,0,0) 45%,rgba(0,0,0,.5) 100%);
+  box-shadow:0 2px 3px rgba(0,0,0,.45)}
+.pt.tous{background-image:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0 7%,rgba(255,255,255,0) 34%),conic-gradient(#d63a2f,#f5c814,#1fa65a,#2f6fe6,#9254de,#d63a2f)}
+.ligne{display:flex;gap:9px}
+.carte{flex:1;border-radius:14px;background:rgba(12,13,17,.5);box-shadow:inset 0 0 0 1px rgba(220,192,143,.3);padding:7px 11px;min-height:58px;min-width:0}
+.carte label{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--creme-doux);margin-bottom:4px}
+.carte .val{font-family:var(--titre);font-size:23px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+#next{display:flex;align-items:center;gap:5px;white-space:nowrap}
+#next .pt{width:19px;height:19px}
+#next .pt:first-child{width:24px;height:24px}
+#bagn{font-size:12px;color:var(--creme-doux);margin-left:auto}
+#hint{flex:1;min-height:34px;font-family:var(--titre);font-size:15px;line-height:1.3;text-align:center;text-wrap:balance;display:flex;align-items:center;justify-content:center;padding:0 4px}
+
+.voile{position:absolute;top:0;right:0;bottom:0;left:0;z-index:30;background:rgba(10,11,14,.62);display:flex;align-items:flex-end;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.voile.milieu{align-items:center;padding:0 20px}
+.feuille{width:100%;max-height:90%;overflow:auto;background:linear-gradient(180deg,#3b3d46,#27292f);border-radius:26px 26px 0 0;
+  padding:20px 18px 30px;box-shadow:inset 0 1px 0 rgba(220,192,143,.5),0 -10px 40px rgba(0,0,0,.5);touch-action:pan-y}
+.voile.milieu .feuille{border-radius:24px;padding-bottom:20px;box-shadow:inset 0 0 0 1px rgba(220,192,143,.5),0 20px 50px rgba(0,0,0,.6)}
+.feuille h2{font-family:var(--titre);font-size:26px;font-weight:600;margin:0 0 4px;text-wrap:balance}
+.feuille p{margin:6px 0 0;font-size:14px;line-height:1.45;color:#ddd2bb}
+.feuille .actions{display:flex;flex-direction:column;gap:9px;margin-top:16px}
+.grille{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.feuille h3{font-size:14px;font-weight:600;color:var(--laiton);margin:16px 0 8px}
+.niv{border:0;border-radius:13px;padding:8px 0;background:rgba(12,13,17,.5);box-shadow:inset 0 0 0 1px rgba(220,192,143,.3);color:var(--creme);cursor:pointer;min-height:56px}
+.niv b{display:block;font-size:20px;font-weight:600}
+.grille.noms{grid-template-columns:repeat(2,1fr)}.grille.noms b{font-size:15px}
+.niv em{font-style:normal;color:var(--laiton);font-size:11px;letter-spacing:1px}
+.niv em s,.etoiles s{text-decoration:none;opacity:.25}
+.regles{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:11px}
+.regles li{font-size:14px;line-height:1.4;color:#ddd2bb;padding-left:13px;border-left:2px solid var(--laiton-sombre)}
+.regles li b{color:var(--creme);font-family:var(--titre);font-size:16px;display:block}
+.etoiles{font-size:34px;letter-spacing:6px;color:var(--laiton);margin:8px 0 2px}
+.reglage{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(220,192,143,.18)}
+.reglage span{flex:1;font-size:14px}
+.reglage output{font-family:var(--titre);font-size:19px;min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
+.pas{width:40px;height:40px;border-radius:11px;border:0;background:rgba(12,13,17,.5);color:var(--laiton);font-size:22px;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(220,192,143,.35)}
+</style>
+</head>
+<body>
+<div id="bezel">
+  <div class="ile"></div>
+
+  <div id="pause" hidden><h2>En pause</h2><p>Touche deux fois l’écran pour reprendre.</p><button class="btn" id="b-reprendre">Reprendre</button></div>
+  <div id="top-home" class="haut">
+    <h1 class="marque">Orbille</h1>
+    <p class="sous">La tour de sable</p>
+  </div>
+  <div id="top-game" class="haut" hidden>
+    <div class="barre">
+      <button class="ic" id="b-back" aria-label="Retour à l'accueil"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="titre-niv"><b id="lv-name"></b><span id="lv-sub"></span><span id="chrono"></span></div>
+      <button class="ic" id="b-snd" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10H4z"/><path d="M16 9c1.2 1.6 1.2 4.4 0 6M18.5 6.5c2.6 3 2.6 8 0 11"/></svg></button>
+      <button class="ic" id="b-re" aria-label="Recommencer"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button>
+    </div>
+    <div id="goals"></div>
+  </div>
+
+  <div id="plateau"><div id="debut" hidden>Commence par toucher la bille de ton choix pour l’évacuer</div><canvas id="cv"></canvas></div>
+
+  <div id="bot-home" class="bas">
+    <button class="btn" data-act="levels">Parcours</button>
+    <div class="duo"><button class="btn sobre petit" data-act="joueurs" id="b-joueur">Joueur</button><button class="btn sobre petit" data-act="bilan">Mon bilan</button></div>
+    <div class="duo">
+      <button class="btn sobre petit" data-act="lab">Laboratoire</button>
+      <button class="btn sobre petit" data-act="rules">Comment jouer</button>
+    </div>
+    <button class="btn sobre petit" data-act="plein" id="b-plein" hidden>Plein écran</button>
+    <p class="sous" style="font-size:13px">Pousse une bille : le plateau est déjà vivant.</p>
+  </div>
+  <div id="bot-game" class="bas" hidden>
+    <div class="ligne">
+      <div class="carte" style="flex:1.5"><label>Réserve</label><div id="next"></div></div>
+      <div class="carte"><label id="lab-coups">Coups</label><div class="val" id="coups">0</div></div>
+      <div class="carte" style="flex:.8"><label>Sorties</label><div class="val" id="traps">0</div></div>
+    </div>
+    <div id="hint"></div>
+    <div class="duo"><button class="btn sobre petit" data-act="hint">Indice</button><button class="btn sobre petit" id="b-undo" data-act="undo">Annuler le coup</button></div>
+  </div>
+
+  <div id="ov" class="voile" hidden><div class="feuille" id="sheet"></div></div>
+</div>
+
+<script id="core">
+/* ---------- règles pures : trois anneaux de crans, des trios sur un même anneau ---------- */
+const Core = (() => {
+  const N = [8, 16, 24];          // crans par anneau
+  const PEG = -2, STONE = -3;     // null = cran vide, 0..6 = couleur
+  const mod = (a, n) => ((a % n) + n) % n;
+  // rigoles : from = -1 (centre), 0 ou 1 ; s = cran de départ, t = cran d'arrivée (cran 0 en haut)
+  // chaque rigole est droite : même angle au départ et à l'arrivée (s / N[from] = t / N[to])
+  const CHANNELS = [
+    ...[0, 2, 4, 6].map(t => ({from: -1, s: 0, to: 0, t})),
+    ...[1, 3, 5, 7].map(s => ({from: 0, s, to: 1, t: 2 * s})),
+    ...[0, 4, 8, 12].map(s => ({from: 1, s, to: 2, t: 3 * s / 2}))
+  ];
+  const TOUS = CHANNELS.slice();
+  const passages = rares => CHANNELS.splice(0, CHANNELS.length, ...TOUS.filter(c => !rares || c.from < 0 || (c.from === 0 ? c.s % 4 === 1 : c.s % 8 === 0)));
+  const EXIT = {ring: 2, s: 12};  // la sortie, tout en bas
+  const color = v => v !== null && v >= 0;
+
+  function lines(rings, need) { // suites de même couleur sur un anneau
+    const found = [];
+    for (let i = 0; i < 3; i++) {
+      const R = rings[i], n = N[i];
+      if (R.every(v => color(v) && v === R[0])) { found.push(R.map((_, s) => [i, s])); continue; }
+      for (let s = 0; s < n; s++) {
+        if (!color(R[s]) || R[mod(s - 1, n)] === R[s]) continue;
+        let k = 1; while (R[mod(s + k, n)] === R[s]) k++;
+        if (k >= need) found.push(Array.from({length: k}, (_, j) => [i, mod(s + j, n)]));
+      }
+    }
+    return found;
+  }
+  function brokenStones(rings, cells) { // galets voisins d'un éclat
+    const out = new Map();
+    for (const [i, s] of cells) for (const t of [mod(s - 1, N[i]), mod(s + 1, N[i])]) if (rings[i][t] === STONE) out.set(i * 100 + t, [i, t]);
+    return [...out.values()];
+  }
+  // pousse la bille du cran s d'un cran dans la direction d (+1 / -1) avec celles qui la précèdent
+  function push(rings, i, s, d) {
+    const R = rings[i], n = N[i];
+    if (R[s] === null || R[s] === PEG) return false;
+    let k = 0;
+    while (k < n && R[mod(s + d * k, n)] !== null) { if (R[mod(s + d * k, n)] === PEG) return false; k++; }
+    if (k === n) { const c = R.slice(); for (let j = 0; j < n; j++) R[mod(j + d, n)] = c[j]; return true; }
+    for (let j = k - 1; j >= 0; j--) R[mod(s + d * (j + 1), n)] = R[mod(s + d * j, n)];
+    R[s] = null; return true;
+  }
+  function fill(cfg, rand) { // plateau plein, sans aucun trio tout fait
+    const rings = N.map(n => new Array(n).fill(null)), vides = N.map(() => new Set());
+    for (const [i, s] of cfg.pegs || []) {
+      rings[i][s] = PEG;
+      for (const d of [3, 8, -3]) vides[i].add(mod(s + d, N[i]));   // trous de départ près d'une cheville
+    }
+    let stones = cfg.stones || 0;
+    while (stones > 0) {
+      const i = rand() < .4 ? 1 : 2, s = Math.floor(rand() * N[i]);
+      if (rings[i][s] === null && !vides[i].has(s)) { rings[i][s] = STONE; stones--; }
+    }
+    for (let i = 0; i < 3; i++) for (let s = 0; s < N[i]; s++) {
+      if (rings[i][s] !== null || vides[i].has(s)) continue;
+      const order = Array.from({length: cfg.colors}, (_, c) => c).sort(() => rand() - .5);
+      for (const c of order) { rings[i][s] = c; if (!lines(rings, cfg.need || 3).length) break; }
+    }
+    return rings;
+  }
+  function makeBag(cfg, rand) { // réserve : les couleurs demandées reviennent en priorité
+    const tri = [];
+    for (const g of cfg.goals) if (typeof g.c === 'number') tri.push(g.c);
+    while (tri.length * 3 < cfg.bag) tri.push(Math.floor(rand() * cfg.colors));
+    const bag = [];
+    for (const c of tri) bag.push(c, c, c);
+    bag.length = cfg.bag;
+    for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+    return bag;
+  }
+  function score(goals, groups, stones) { // groups : [{ring, color}]
+    for (const g of goals) {
+      if (g.c === 'stone') g.done += stones;
+      else g.done += groups.filter(p => (g.ring == null || g.ring === p.ring) && (g.c === 'any' || g.c === p.color)).length;
+    }
+  }
+
+  /* ----- tous les coups possibles : sert à l'indice et au banc d'essai ----- */
+  const copy = st => ({rings: st.rings.map(r => r.slice()), bag: st.bag.slice(), exits: st.exits});
+  function moves(st) {
+    const out = [], seen = new Set();
+    const add = (mv, t) => { const k = t.rings[0] + ';' + t.rings[1] + ';' + t.rings[2] + t.bag.length; if (!seen.has(k)) { seen.add(k); out.push({mv, t}); } };
+    seen.add(st.rings.join(';') + st.bag.length);
+    for (const c of CHANNELS) {
+      const v = c.from < 0 ? (st.bag.length ? st.bag[0] : null) : st.rings[c.from][c.s];
+      if (v === null || v === PEG || st.rings[c.to][c.t] !== null) continue;
+      const t = copy(st); if (c.from < 0) t.bag.shift(); else t.rings[c.from][c.s] = null;
+      t.rings[c.to][c.t] = v; add({type: c.from < 0 ? 'launch' : 'down', ring: c.from, s: c.s, t: c.t}, t);
+    }
+    const e = st.rings[EXIT.ring][EXIT.s];
+    if (st.exits > 0 && e !== null && e !== PEG) { const t = copy(st); t.rings[EXIT.ring][EXIT.s] = null; t.exits--; add({type: 'out', ring: EXIT.ring, s: EXIT.s}, t); }
+    for (let k = 1; k <= 8; k++) for (let i = 0; i < 3; i++) for (const d of [1, -1]) for (let s = 0; s < N[i]; s++) {
+      if (st.rings[i][s] === null || st.rings[i][s] === PEG) continue;
+      const t = {rings: st.rings.slice(), bag: st.bag, exits: st.exits}; t.rings[i] = st.rings[i].slice(); let pos = s, ok = true;
+      for (let j = 0; j < k && ok; j++) { ok = push(t.rings, i, pos, d); pos = mod(pos + d, N[i]); }
+      if (ok) add({type: 'push', ring: i, s, d, k}, t);
+    }
+    return out;
+  }
+  function resolve(t, need, goals) { // fait éclater les trios et compte les objectifs
+    const found = lines(t.rings, need); if (!found.length) return 0;
+    const cells = found.flat(), stones = brokenStones(t.rings, cells);
+    const groups = found.map(L => ({ring: L[0][0], color: t.rings[L[0][0]][L[0][1]]}));
+    for (const [i, s] of cells.concat(stones)) t.rings[i][s] = null;
+    t.exits += found.length;
+    score(goals, groups, stones.length);
+    return found.length;
+  }
+  const progress = goals => goals.reduce((a, g) => a + Math.min(g.done, g.n) / g.n, 0) / goals.length;
+  // le meilleur coup : un trio tout de suite, sinon un coup qui en prépare un
+  function hint(st, goals, need, rand) {
+    const all = moves(st), r = rand || Math.random;
+    const eval1 = t => { const g = goals.map(x => ({...x})), before = progress(g), c = copy(t), n = resolve(c, need, g); return n ? (progress(g) - before) * 100 + n : 0; };
+    let best = null, val = 0;
+    for (const m of all) { const v = eval1(m.t); if (v > 0 && v + r() * .5 - (m.mv.type === 'out' ? .3 : 0) > val) { val = v + r() * .5 - (m.mv.type === 'out' ? .3 : 0); best = m; } }
+    if (best) return {...best, now: true};
+    const order = all.map(m => [r() + (m.mv.type === 'push' ? 1 : 0), m]).sort((a, b) => a[0] - b[0]).slice(0, 35);
+    for (const [, m] of order) for (const m2 of moves(m.t)) { const v = eval1(m2.t); if (v > val) { val = v; best = m; if (v >= 10) return {...best, now: false}; } }
+    if (best) return {...best, now: false};
+    const open = order.length ? order[0][1] : null;
+    return open ? {...open, now: false, seulement: true} : null;
+  }
+  return {N, PEG, STONE, CHANNELS, EXIT, passages, mod, lines, brokenStones, push, fill, makeBag, score, moves, resolve, hint, progress};
+})();
+
+// les 30 niveaux à plateau fixe (écrits par niveaux.js) : solution = longueur d’une solution vérifiée
+const LEVELS = [
+  {"name":"Très facile 1","need":3,"stones":0,"pegs":[],"rares":false,"bag":9,"traps":99,"colors":3,"goals":[{"c":"any","n":3}],"tip":"Sors une bille gênante par le bas, puis referme le trou.","coups":18,"solution":4,"recette":"Premier trio","plateau":"010100100221211002100110220112211022122100212110","reserve":"111110100"},
+  {"name":"Très facile 2","need":3,"stones":0,"pegs":[],"rares":false,"bag":18,"traps":10,"colors":3,"goals":[{"c":"any","n":3,"ring":2}],"tip":"Seuls les trios du grand anneau comptent ici.","coups":18,"solution":4,"recette":"Le grand anneau","plateau":"020200220202020122100112220221220220200100120011","reserve":"022020120202022112"},
+  {"name":"Très facile 3","need":3,"stones":0,"pegs":[],"rares":false,"bag":12,"traps":99,"colors":3,"goals":[{"c":"any","n":5}],"tip":"Un trou permet de faire descendre une bille de l’étage du dessus.","coups":24,"solution":6,"recette":"Le trou","plateau":"220122000220102200200122012020020022112012200121","reserve":"010001111100"},
+  {"name":"Très facile 4","need":3,"stones":0,"pegs":[],"rares":false,"bag":18,"traps":10,"colors":3,"goals":[{"c":0,"n":2},{"c":1,"n":2}],"tip":"Seules les couleurs demandées comptent.","coups":21,"solution":5,"recette":"Deux couleurs","plateau":"001010110112120020102210021001021100210200221210","reserve":"101011110111001011"},
+  {"name":"Très facile 5","need":3,"stones":0,"pegs":[],"rares":false,"bag":12,"traps":10,"colors":3,"goals":[{"c":"any","n":6}],"tip":"Chaque trio réussi te rend une sortie.","coups":27,"solution":7,"recette":"Sorties comptées","plateau":"202001122112201001001220002210022011001001010112","reserve":"020202200022"},
+  {"name":"Très facile 6","need":3,"stones":0,"pegs":[],"rares":false,"bag":12,"traps":10,"colors":3,"goals":[{"c":"any","n":6}],"tip":"Chaque trio réussi te rend une sortie.","coups":26,"solution":9,"recette":"Sorties comptées","plateau":"010010021020011001210012220122101021202200101001","reserve":"001110000000"},
+  {"name":"Facile 1","need":3,"stones":0,"pegs":[[1,5],[2,15],[2,3]],"rares":false,"bag":30,"traps":10,"colors":3,"goals":[{"c":"any","n":10}],"tip":"Trois chevilles : avance pas à pas.","coups":35,"solution":13,"recette":"Le passage étroit","plateau":"1021220020.00#11.0012.00.01#00.0220..00#02.2100.","reserve":"112200202022221222011212222202"},
+  {"name":"Facile 2","need":3,"stones":0,"pegs":[],"rares":false,"bag":24,"traps":10,"colors":3,"goals":[{"c":"any","n":8}],"tip":"Surveille les billes de la réserve.","coups":26,"solution":9,"recette":"Le sablier","plateau":"121221020011201021221121211221001220110200100212","reserve":"111201111112110201200022"},
+  {"name":"Facile 3","need":3,"stones":0,"pegs":[[1,5],[2,15]],"rares":true,"bag":30,"traps":10,"colors":3,"goals":[{"c":0,"n":2},{"c":1,"n":2},{"c":2,"n":2}],"tip":"Trois couleurs, deux chevilles, passages rares.","coups":114,"solution":76,"recette":"Triple verrou","plateau":"2002010200.02#02.1101.21202021001001.20#01.0101.","reserve":"020202002222122211221022221212"},
+  {"name":"Facile 4","need":3,"stones":0,"pegs":[],"rares":false,"bag":30,"traps":10,"colors":4,"goals":[{"c":"any","n":4,"ring":2}],"tip":"Seul le grand anneau compte.","coups":21,"solution":5,"recette":"Tout en bas","plateau":"012322030303102003223210300100113003003011231123","reserve":"012022102013212123211031101121"},
+  {"name":"Facile 5","need":3,"stones":0,"pegs":[[1,5],[2,15],[2,3]],"rares":false,"bag":30,"traps":10,"colors":3,"goals":[{"c":"any","n":10}],"tip":"Trois chevilles : avance pas à pas.","coups":31,"solution":15,"recette":"Le passage étroit","plateau":"1220012201.00#00.0012.01.00#20.2110..22#12.2112.","reserve":"202120202022222122101021000221"},
+  {"name":"Facile 6","need":3,"stones":0,"pegs":[[1,5]],"rares":false,"bag":24,"traps":10,"colors":3,"goals":[{"c":"any","n":7}],"tip":"Les billes ne passent pas une cheville. Sers-toi des trous.","coups":22,"solution":7,"recette":"La cheville","plateau":"2121200101.01#02.0121.12011011001221120221202021","reserve":"120221002011200011200222"},
+  {"name":"Moyen 1","need":3,"stones":0,"pegs":[[1,5],[2,15]],"rares":false,"bag":24,"traps":10,"colors":3,"goals":[{"c":"any","n":9}],"tip":"Deux anneaux sont barrés.","coups":26,"solution":12,"recette":"Deux chevilles","plateau":"0011010120.20#00.0210.00221002020212.00#00.0012.","reserve":"102212122111220211112101","annulations":3},
+  {"name":"Moyen 2","need":3,"stones":0,"pegs":[],"rares":false,"bag":24,"traps":10,"colors":4,"goals":[{"c":"any","n":4,"ring":2}],"tip":"Le grand anneau, avec quatre couleurs.","coups":19,"solution":6,"recette":"Tour d’horizon","plateau":"332030023233130012303202030033001033232131002301","reserve":"103120102002300313131003","annulations":3},
+  {"name":"Moyen 3","need":3,"stones":0,"pegs":[],"rares":false,"bag":30,"traps":10,"colors":3,"goals":[{"c":"any","n":10}],"tip":"Regarde la réserve avant de pousser.","coups":26,"solution":12,"recette":"Sablier pressé","plateau":"120220020020202200220122211221020020012201010202","reserve":"200100120011211022200202102011","annulations":3},
+  {"name":"Moyen 4","need":3,"stones":0,"pegs":[],"rares":false,"bag":30,"traps":8,"colors":3,"goals":[{"c":"any","n":12}],"tip":"Économise tes sorties.","coups":30,"solution":14,"recette":"La longue route","plateau":"220220112002200110010112011002020100201221001101","reserve":"120111101102102122211111002221","annulations":3},
+  {"name":"Moyen 5","need":3,"stones":0,"pegs":[],"rares":false,"bag":30,"traps":8,"colors":3,"goals":[{"c":"any","n":12}],"tip":"Économise tes sorties.","coups":51,"solution":33,"recette":"La longue route","plateau":"001220112022100202212001012210211202001202011202","reserve":"001101001112102222011011200001","annulations":3},
+  {"name":"Moyen 6","need":3,"stones":0,"pegs":[],"rares":false,"bag":30,"traps":10,"colors":4,"goals":[{"c":"any","n":8}],"tip":"Quatre couleurs et une limite juste.","coups":30,"solution":18,"recette":"Sans filet","plateau":"132003123313321322323320103010323012323230032301","reserve":"023321323330220232033133020132","annulations":3},
+  {"name":"Difficile 1","need":3,"stones":0,"pegs":[],"rares":true,"bag":30,"traps":10,"colors":3,"goals":[{"c":0,"n":2},{"c":1,"n":2},{"c":2,"n":2}],"tip":"Prépare la couleur suivante à l’avance.","coups":24,"solution":11,"recette":"Trois teintes","plateau":"120220200022122110112202120120120010022010010021","reserve":"122021100222120201112121220222","annulations":3},
+  {"name":"Difficile 2","need":3,"stones":0,"pegs":[],"rares":true,"bag":30,"traps":10,"colors":4,"goals":[{"c":0,"n":3},{"c":1,"n":3}],"tip":"Peu de passages, peu de coups.","coups":106,"solution":86,"recette":"Détour serré","plateau":"301203103130023002010203201321323212330201200110","reserve":"122200010102101302112310000310","annulations":3},
+  {"name":"Difficile 3","need":3,"stones":8,"pegs":[],"rares":false,"bag":24,"traps":10,"colors":3,"goals":[{"c":"stone","n":3}],"tip":"Attaque les galets un par un.","coups":14,"solution":7,"recette":"La carrière","plateau":"012210222*10200121202**000120*2200202*1**012*221","reserve":"112002002221222001000121","annulations":3},
+  {"name":"Difficile 4","need":3,"stones":0,"pegs":[[2,9]],"rares":false,"bag":30,"traps":10,"colors":3,"goals":[{"c":"any","n":4,"ring":2}],"tip":"Une cheville sur le grand anneau.","coups":22,"solution":7,"recette":"Anneau barré","plateau":"220220201221121001002120002022.12#00.1202.002001","reserve":"111001121201221102012211122011","annulations":3},
+  {"name":"Difficile 5","need":3,"stones":0,"pegs":[],"rares":true,"bag":30,"traps":10,"colors":4,"goals":[{"c":"any","n":8}],"tip":"Quatre couleurs et peu de passages.","coups":22,"solution":13,"recette":"Quatre teintes","plateau":"203100303033022302233232200330011011321033031002","reserve":"020233212030033023313323232231","annulations":3},
+  {"name":"Difficile 6","need":3,"stones":0,"pegs":[],"rares":false,"bag":30,"traps":10,"colors":5,"goals":[{"c":"any","n":8}],"tip":"Cinq couleurs : chaque trio se mérite.","coups":27,"solution":16,"recette":"Cinq couleurs","plateau":"003323040034300103030301103240202033132332232010","reserve":"024020303311140410400241040100","annulations":3},
+  {"name":"Très difficile 1","need":3,"stones":0,"pegs":[[1,5]],"rares":true,"bag":30,"traps":10,"colors":5,"goals":[{"c":0,"n":2},{"c":1,"n":2}],"tip":"Tout est contre toi.","coups":54,"solution":43,"recette":"Le sommet","plateau":"0030100141.12#04.0343.00340124212400104104003124","reserve":"410134110030000000300041303301","annulations":3},
+  {"name":"Très difficile 2","need":3,"stones":0,"pegs":[],"rares":false,"bag":24,"traps":8,"colors":4,"goals":[{"c":0,"n":3},{"c":1,"n":3}],"tip":"Deux couleurs précises parmi quatre.","coups":36,"solution":28,"recette":"Le premier cap","plateau":"101210132303310033010020030320332303201200332122","reserve":"001110303102011012011230","annulations":3},
+  {"name":"Très difficile 3","need":3,"stones":0,"pegs":[[1,5],[2,15]],"rares":false,"bag":36,"traps":10,"colors":4,"goals":[{"c":"any","n":10}],"tip":"Des chevilles en travers de la course.","coups":35,"solution":27,"recette":"La course","plateau":"3320020200.30#02.0120.31123230332010.30#00.0300.","reserve":"020233002112200210130001003113103010","annulations":3},
+  {"name":"Très difficile 4","need":4,"stones":5,"pegs":[],"rares":false,"bag":30,"traps":12,"colors":3,"goals":[{"c":"stone","n":1},{"c":"any","n":2}],"tip":"Par quatre, au milieu des galets.","coups":12,"solution":4,"recette":"Quatre et galets","plateau":"2202210121122012202021002200010***0*000112*21200","reserve":"021010022211010121011221201201","annulations":3},
+  {"name":"Très difficile 5","need":3,"stones":0,"pegs":[],"rares":false,"bag":36,"traps":10,"colors":4,"goals":[{"c":0,"n":3},{"c":1,"n":3},{"c":2,"n":2}],"tip":"Trois couleurs précises parmi quatre.","coups":19,"solution":14,"recette":"Précision","plateau":"332003321010032103212001011022330231131322133013","reserve":"231030322323133321033021333303331013","annulations":3},
+  {"name":"Très difficile 6","need":3,"stones":0,"pegs":[],"rares":false,"bag":30,"traps":10,"colors":5,"goals":[{"c":"any","n":8}],"tip":"Cinq couleurs.","coups":29,"solution":22,"recette":"Cinq sur cinq","plateau":"202023030300104420343214414323204104321010013213","reserve":"331414234021101101032111103031","annulations":3}
+];
+const CHAPITRES_TEST = [["Très facile",6],["Facile",6],["Moyen",6],["Difficile",6],["Très difficile",6]];
+// test commun : 30 plateaux neufs, les mêmes pour tous les joueurs (écrits par test30.js)
+const TEST = [
+  {"name":"Test 1","need":3,"stones":0,"pegs":[],"rares":false,"bag":12,"traps":99,"colors":3,"goals":[{"c":"any","n":5}],"tip":"Un trou permet de faire descendre une bille de l’étage du dessus.","coups":20,"solution":6,"recette":"Le trou","plateau":"001221020102011221002001221220011201010012100201","reserve":"200002002000","note":4.1},
+  {"name":"Test 2","need":3,"stones":0,"pegs":[],"rares":false,"bag":12,"traps":10,"colors":3,"goals":[{"c":"any","n":6}],"tip":"Chaque trio réussi te rend une sortie.","coups":23,"solution":7,"recette":"Sorties comptées","plateau":"022022102201012020122001022020020200102122001020","reserve":"122111212212","note":4.4},
+  {"name":"Test 3","need":3,"stones":0,"pegs":[],"rares":false,"bag":18,"traps":10,"colors":4,"goals":[{"c":"any","n":6}],"tip":"Une couleur de plus : prépare tes trios.","coups":23,"solution":7,"recette":"Quatre couleurs","plateau":"013320010021011322322033221033231221030303003200","reserve":"333333232333002330","note":5.3},
+  {"name":"Test 4","need":3,"stones":0,"pegs":[],"rares":false,"bag":24,"traps":10,"colors":3,"goals":[{"c":0,"n":2},{"c":1,"n":2},{"c":2,"n":2}],"tip":"Garde un œil sur les trois couleurs.","coups":30,"solution":10,"recette":"Trois objectifs","plateau":"210010210011002201100221001022120220212212020022","reserve":"110202110000021000010000","note":5.3},
+  {"name":"Test 5","need":3,"stones":0,"pegs":[],"rares":false,"bag":24,"traps":10,"colors":4,"goals":[{"c":"any","n":4,"ring":2}],"tip":"Le grand anneau, avec quatre couleurs.","coups":18,"solution":5,"recette":"Tour d’horizon","plateau":"112331203022303002301320303230030011013122030021","reserve":"032013303032201120122311","note":6.2},
+  {"name":"Test 6","need":3,"stones":0,"pegs":[],"rares":false,"bag":18,"traps":10,"colors":3,"goals":[{"c":"any","n":3,"ring":2}],"tip":"Seuls les trios du grand anneau comptent ici.","coups":15,"solution":4,"recette":"Le grand anneau","plateau":"220022000112110102210020022102202202001202202210","reserve":"100020020222122122","note":6.4},
+  {"name":"Test 7","need":3,"stones":0,"pegs":[],"rares":false,"bag":24,"traps":10,"colors":3,"goals":[{"c":"any","n":8}],"tip":"","coups":22,"solution":9,"recette":"Le sablier","plateau":"220011012201221202202001201212020010201122020021","reserve":"000020000020022000200200","note":5.4},
+  {"name":"Test 8","need":3,"stones":0,"pegs":[[1,5]],"rares":false,"bag":24,"traps":10,"colors":3,"goals":[{"c":"any","n":7}],"tip":"Les billes ne passent pas une cheville. Sers-toi des trous.","coups":24,"solution":10,"recette":"La cheville","plateau":"1210021002.02#02.1200.11010210102212211220200122","reserve":"122221222111222221112212","note":5.6},
+  {"name":"Test 9","need":3,"stones":0,"pegs":[],"rares":false,"bag":24,"traps":10,"colors":3,"goals":[{"c":0,"n":2},{"c":1,"n":2},{"c":2,"n":2}],"tip":"Garde un œil sur les trois couleurs.","coups":28,"solution":12,"recette":"Trois objectifs","plateau":"120212200020120022102001001102101021021101210021","reserve":"101011011012110001012012","note":6.9},
+  {"name":"Test 10","need":3,"stones":0,"pegs":[],"rares":false,"bag":18,"traps":10,"colors":4,"goals":[{"c":"any","n":6}],"tip":"Une couleur de plus : prépare tes trios.","coups":22,"solution":9,"recette":"Quatre couleurs","plateau":"330331202033113001130323300303011002302101010202","reserve":"233002023202220202","note":7.1},
+  {"name":"Test 11","need":3,"stones":7,"pegs":[],"rares":false,"bag":24,"traps":10,"colors":3,"goals":[{"c":"stone","n":2},{"c":"any","n":5}],"tip":"Des galets à briser et des trios à réussir.","coups":18,"solution":7,"recette":"Cailloux","plateau":"0012201222**0112002210**0221200**01010201102101*","reserve":"122121222222122222221212","note":7.9},
+  {"name":"Test 12","need":3,"stones":0,"pegs":[],"rares":false,"bag":24,"traps":10,"colors":4,"goals":[{"c":"any","n":4,"ring":2}],"tip":"Le grand anneau, avec quatre couleurs.","coups":18,"solution":7,"recette":"Tour d’horizon","plateau":"003103230300332033212001100102003231010033230232","reserve":"333133011132132111033120","note":8.3},
+  {"name":"Test 13","need":3,"stones":0,"pegs":[[1,5]],"rares":true,"bag":30,"traps":10,"colors":3,"goals":[{"c":"any","n":8}],"tip":"Une cheville en plus des passages rares.","coups":30,"annulations":3,"solution":15,"recette":"Le goulet","plateau":"2202200122.02#00.1020.20002002022120100102122021","reserve":"200220122122022202022120002111","note":6.9},
+  {"name":"Test 14","need":3,"stones":0,"pegs":[],"rares":true,"bag":30,"traps":10,"colors":3,"goals":[{"c":"any","n":9}],"tip":"","coups":27,"annulations":3,"solution":13,"recette":"Détour pressé","plateau":"010100212001102122102202001121012200121020011002","reserve":"000002222201111021021212111101","note":7},
+  {"name":"Test 15","need":3,"stones":0,"pegs":[],"rares":false,"bag":18,"traps":10,"colors":3,"goals":[{"c":0,"n":2},{"c":1,"n":2}],"tip":"Seules les couleurs demandées comptent.","coups":25,"annulations":3,"solution":12,"recette":"Deux couleurs","plateau":"012021020202010200210210012212122100202001022120","reserve":"122111012111022210","note":8.2},
+  {"name":"Test 16","need":3,"stones":0,"pegs":[],"rares":true,"bag":24,"traps":10,"colors":3,"goals":[{"c":0,"n":3},{"c":1,"n":3}],"tip":"Amène chaque couleur devant un passage.","coups":25,"annulations":3,"solution":12,"recette":"Deux chemins","plateau":"110010102100121201001020102112022122102210122122","reserve":"022212121102002112102011","note":8.2},
+  {"name":"Test 17","need":3,"stones":0,"pegs":[[1,5],[2,15]],"rares":false,"bag":24,"traps":10,"colors":3,"goals":[{"c":"any","n":9}],"tip":"Deux anneaux sont barrés.","coups":25,"annulations":3,"solution":12,"recette":"Deux chevilles","plateau":"2001202110.21#00.2001.02022120022102.02#10.0012.","reserve":"112111122212120110122102","note":8.5},
+  {"name":"Test 18","need":3,"stones":0,"pegs":[],"rares":false,"bag":36,"traps":10,"colors":5,"goals":[{"c":"any","n":4,"ring":2}],"tip":"Le grand anneau avec cinq couleurs.","coups":18,"annulations":3,"solution":8,"recette":"Cinq au sommet","plateau":"400100300324343240300331422102102303233040344302","reserve":"300020000303300033030303020000200000","note":9.1},
+  {"name":"Test 19","need":3,"stones":0,"pegs":[[1,5],[2,15]],"rares":false,"bag":30,"traps":10,"colors":3,"goals":[{"c":0,"n":4},{"c":1,"n":4}],"tip":"Amène chaque couleur du bon côté de la cheville.","coups":37,"annulations":3,"solution":23,"recette":"Barrages","plateau":"0102121211.21#22.0022.20020011002002.02#01.0010.","reserve":"112000111111101201010112101011","note":6.8},
+  {"name":"Test 20","need":3,"stones":0,"pegs":[[1,5]],"rares":true,"bag":30,"traps":10,"colors":3,"goals":[{"c":"any","n":8}],"tip":"Une cheville en plus des passages rares.","coups":22,"annulations":3,"solution":13,"recette":"Le goulet","plateau":"0221121022.20#02.0010.20002102210010010202201211","reserve":"100020202010121211100020011000","note":8.5},
+  {"name":"Test 21","need":3,"stones":0,"pegs":[],"rares":false,"bag":30,"traps":10,"colors":5,"goals":[{"c":"any","n":8}],"tip":"Cinq couleurs.","coups":31,"annulations":3,"solution":19,"recette":"Cinq sur cinq","plateau":"204040402001302020030202400122312002203041421204","reserve":"044123133234223042043234312232","note":8.5},
+  {"name":"Test 22","need":3,"stones":7,"pegs":[[1,5]],"rares":false,"bag":30,"traps":10,"colors":4,"goals":[{"c":"stone","n":2},{"c":"any","n":5}],"tip":"Galets et cheville, quatre couleurs.","coups":18,"annulations":3,"solution":10,"recette":"La muraille","plateau":"2001231111.10#33.2032.00*3*00*00330*3***02010130","reserve":"000310113011010110100021110223","note":9},
+  {"name":"Test 23","need":3,"stones":4,"pegs":[],"rares":true,"bag":36,"traps":10,"colors":4,"goals":[{"c":"stone","n":1},{"c":0,"n":2},{"c":1,"n":2}],"tip":"La dernière épreuve de ce chapitre.","coups":19,"annulations":3,"solution":11,"recette":"Le grand détour","plateau":"0202210223110*0*33130310033*1*023200303221031101","reserve":"011120113131220121331312321212332311","note":9.1},
+  {"name":"Test 24","need":3,"stones":0,"pegs":[],"rares":false,"bag":36,"traps":10,"colors":5,"goals":[{"c":"any","n":4,"ring":2}],"tip":"Le grand anneau avec cinq couleurs.","coups":15,"annulations":3,"solution":8,"recette":"Cinq au sommet","plateau":"140301004313342123030330140232201042040033100420","reserve":"214104342224242210200403402222444443","note":9.6},
+  {"name":"Test 25","need":3,"stones":0,"pegs":[],"rares":false,"bag":30,"traps":10,"colors":5,"goals":[{"c":"any","n":8}],"tip":"Cinq couleurs.","coups":31,"annulations":3,"solution":23,"recette":"Cinq sur cinq","plateau":"323221341310410301132033021201034032040033230013","reserve":"341132111111114324114413133412","note":9.6},
+  {"name":"Test 26","need":3,"stones":0,"pegs":[],"rares":false,"bag":30,"traps":10,"colors":5,"goals":[{"c":"any","n":8}],"tip":"Cinq couleurs : chaque trio se mérite.","coups":29,"annulations":3,"solution":21,"recette":"Cinq couleurs","plateau":"313341130032030043324034201140022310130031020321","reserve":"420331114403333210102103330111","note":9.7},
+  {"name":"Test 27","need":3,"stones":8,"pegs":[],"rares":false,"bag":24,"traps":10,"colors":3,"goals":[{"c":"stone","n":3}],"tip":"Attaque les galets un par un.","coups":20,"annulations":3,"solution":14,"recette":"La carrière","plateau":"21002010*020211221*120*122002101002*1**21**01020","reserve":"111111101011111111010001","note":9.9},
+  {"name":"Test 28","need":3,"stones":6,"pegs":[[1,5]],"rares":false,"bag":30,"traps":10,"colors":4,"goals":[{"c":"stone","n":2},{"c":"any","n":5}],"tip":"Galets et chevilles ensemble.","coups":19,"annulations":3,"solution":13,"recette":"Le second cap","plateau":"0331303200.00#13.2023.1*0*01032032**33032301*03*","reserve":"030203232020102202322130222031","note":10},
+  {"name":"Test 29","need":3,"stones":7,"pegs":[[1,5]],"rares":false,"bag":30,"traps":10,"colors":4,"goals":[{"c":"stone","n":2},{"c":"any","n":5}],"tip":"Galets et cheville, quatre couleurs.","coups":17,"annulations":3,"solution":12,"recette":"La muraille","plateau":"3312001121.10#32.23**.20023*0**3*01001001332*232","reserve":"203003103032322222222201001023","note":10},
+  {"name":"Test 30","need":3,"stones":0,"pegs":[],"rares":false,"bag":36,"traps":10,"colors":4,"goals":[{"c":0,"n":3},{"c":1,"n":3},{"c":2,"n":2}],"tip":"Trois couleurs précises parmi quatre.","coups":26,"annulations":3,"solution":19,"recette":"Précision","plateau":"023100133132332332032100002230033101300130220011","reserve":"122230113220331133312311010103111110","note":10}
+];
+// découverte : 20 niveaux pour un nouveau joueur, hors des 30 (écrits par decouverte.js)
+const DECOUVERTE = [
+  {"name":"Très facile 1","need":3,"stones":0,"pegs":[],"rares":false,"bag":9,"traps":99,"colors":3,"goals":[{"c":"any","n":3}],"tip":"Sors une bille gênante par le bas, puis referme le trou.","coups":18,"solution":4,"recette":"Premier trio","plateau":"002210210022002022010022220202002001020102002021","reserve":"002020002"},
+  {"name":"Très facile 2","need":3,"stones":0,"pegs":[],"rares":false,"bag":18,"traps":10,"colors":3,"goals":[{"c":"any","n":3,"ring":2}],"tip":"Seuls les trios du grand anneau comptent ici.","coups":18,"solution":4,"recette":"Le grand anneau","plateau":"100102020121201101122021201122022100100202020011","reserve":"202220222202222222"},
+  {"name":"Très facile 3","need":3,"stones":0,"pegs":[],"rares":false,"bag":18,"traps":10,"colors":3,"goals":[{"c":0,"n":2},{"c":1,"n":2}],"tip":"Seules les couleurs demandées comptent.","coups":24,"solution":6,"recette":"Deux couleurs","plateau":"022001102001120112210102020022110100101021002102","reserve":"011110111000110000"},
+  {"name":"Très facile 4","need":3,"stones":0,"pegs":[],"rares":false,"bag":12,"traps":99,"colors":3,"goals":[{"c":"any","n":5}],"tip":"Un trou permet de faire descendre une bille de l’étage du dessus.","coups":27,"solution":7,"recette":"Le trou","plateau":"220011210022112001202121221200112020012020122020","reserve":"022011212220"},
+  {"name":"Facile 1","need":3,"stones":0,"pegs":[],"rares":false,"bag":18,"traps":10,"colors":4,"goals":[{"c":"any","n":6}],"tip":"Une couleur de plus : prépare tes trios.","coups":22,"solution":7,"recette":"Quatre couleurs","plateau":"331012120330022003221103313300302121013233030232","reserve":"230330231010230103"},
+  {"name":"Facile 2","need":3,"stones":0,"pegs":[],"rares":false,"bag":24,"traps":10,"colors":3,"goals":[{"c":"any","n":8}],"tip":"","coups":26,"solution":9,"recette":"Le sablier","plateau":"220011211210010012020221001220020120220220220022","reserve":"021221021221221220221222"},
+  {"name":"Facile 3","need":3,"stones":0,"pegs":[[1,5]],"rares":false,"bag":24,"traps":10,"colors":3,"goals":[{"c":"any","n":7}],"tip":"Les billes ne passent pas une cheville. Sers-toi des trous.","coups":28,"solution":10,"recette":"La cheville","plateau":"0200202012.12#00.2001.22110100120210100122120022","reserve":"120200021212222211000001"},
+  {"name":"Facile 4","need":3,"stones":0,"pegs":[],"rares":false,"bag":24,"traps":10,"colors":3,"goals":[{"c":0,"n":2},{"c":1,"n":2},{"c":2,"n":2}],"tip":"Garde un œil sur les trois couleurs.","coups":31,"solution":11,"recette":"Trois objectifs","plateau":"120210222210202200100220002200221002202210010011","reserve":"210110001102000110020011"},
+  {"name":"Moyen 1","need":3,"stones":0,"pegs":[[1,5],[2,15]],"rares":true,"bag":30,"traps":10,"colors":3,"goals":[{"c":0,"n":2},{"c":1,"n":2},{"c":2,"n":2}],"tip":"Trois couleurs, deux chevilles, passages rares.","coups":21,"annulations":3,"solution":9,"recette":"Triple verrou","plateau":"2022020021.02#20.0210.01112022100110.10#22.0210.","reserve":"020021112220222222221112120110"},
+  {"name":"Moyen 2","need":3,"stones":0,"pegs":[],"rares":true,"bag":24,"traps":10,"colors":3,"goals":[{"c":"any","n":4,"ring":2}],"tip":"Seuls les trios du grand anneau comptent.","coups":13,"annulations":3,"solution":5,"recette":"Le tour complet","plateau":"202212021022112022002102002200120021202021021101","reserve":"211211121212121221121222"},
+  {"name":"Moyen 3","need":3,"stones":0,"pegs":[],"rares":false,"bag":30,"traps":10,"colors":4,"goals":[{"c":"any","n":8}],"tip":"Quatre couleurs et une limite juste.","coups":26,"annulations":3,"solution":12,"recette":"Sans filet","plateau":"132302002330033001213030100203030013131032330031","reserve":"200111212122311331110221201002"},
+  {"name":"Moyen 4","need":3,"stones":0,"pegs":[],"rares":false,"bag":24,"traps":10,"colors":4,"goals":[{"c":"any","n":4,"ring":2}],"tip":"Le grand anneau, avec quatre couleurs.","coups":17,"annulations":3,"solution":7,"recette":"Tour d’horizon","plateau":"201032030202300233030230003023301001030103020021","reserve":"312232212111323223223221"},
+  {"name":"Difficile 1","need":3,"stones":7,"pegs":[],"rares":false,"bag":24,"traps":10,"colors":3,"goals":[{"c":"stone","n":2},{"c":"any","n":5}],"tip":"Des galets à briser et des trios à réussir.","coups":14,"annulations":3,"solution":7,"recette":"Cailloux","plateau":"202200122001202012*2002*12210010*1022*202**2*102","reserve":"000121022021010120020001"},
+  {"name":"Difficile 2","need":3,"stones":0,"pegs":[],"rares":true,"bag":24,"traps":10,"colors":3,"goals":[{"c":0,"n":3},{"c":1,"n":3}],"tip":"Amène chaque couleur devant un passage.","coups":24,"annulations":3,"solution":14,"recette":"Deux chemins","plateau":"221021210021201001020201112201021101221122101010","reserve":"211000111121111100010002"},
+  {"name":"Difficile 3","need":3,"stones":0,"pegs":[[1,5],[2,15],[2,3]],"rares":false,"bag":30,"traps":10,"colors":3,"goals":[{"c":"any","n":10}],"tip":"Trois chevilles : avance pas à pas.","coups":31,"annulations":3,"solution":19,"recette":"Le passage étroit","plateau":"0202102212.00#20.2210.20.00#00.2211..20#12.2002.","reserve":"020012200200221201002120212201"},
+  {"name":"Difficile 4","need":3,"stones":6,"pegs":[[1,5]],"rares":false,"bag":30,"traps":10,"colors":4,"goals":[{"c":"stone","n":2},{"c":"any","n":5}],"tip":"Galets et chevilles ensemble.","coups":17,"annulations":3,"solution":9,"recette":"Le second cap","plateau":"03210311**.23#*0.3223.2312212*1032*2001*10331230","reserve":"111010001001320231003001002010"},
+  {"name":"Très difficile 1","need":3,"stones":0,"pegs":[],"rares":true,"bag":30,"traps":10,"colors":4,"goals":[{"c":"any","n":8}],"tip":"Quatre couleurs et peu de passages.","coups":25,"annulations":3,"solution":18,"recette":"Quatre teintes","plateau":"120231120010330332303013030032202031303301300321","reserve":"223000033300032032020020222000"},
+  {"name":"Très difficile 2","need":3,"stones":0,"pegs":[],"rares":false,"bag":24,"traps":8,"colors":4,"goals":[{"c":0,"n":3},{"c":1,"n":3}],"tip":"Deux couleurs précises parmi quatre.","coups":34,"annulations":3,"solution":25,"recette":"Le premier cap","plateau":"210031000330013100211030230301003100223023100301","reserve":"313110311103131013111333"},
+  {"name":"Très difficile 3","need":3,"stones":7,"pegs":[[1,5]],"rares":false,"bag":30,"traps":10,"colors":4,"goals":[{"c":"stone","n":2},{"c":"any","n":5}],"tip":"Galets et cheville, quatre couleurs.","coups":17,"annulations":3,"solution":12,"recette":"La muraille","plateau":"00100322*2.01#33.0303.100320*1023312**3*323*0*30","reserve":"231331331011211132331113303130"},
+  {"name":"Très difficile 4","need":3,"stones":7,"pegs":[],"rares":false,"bag":30,"traps":10,"colors":3,"goals":[{"c":"stone","n":3},{"c":"any","n":6}],"tip":"Sept galets encombrent la tour.","coups":24,"annulations":3,"solution":17,"recette":"La gravière","plateau":"0201021200102*00*0010221212020*2020120212*2**0*2","reserve":"202222222210202222110212201201"}
+];
+const CHAPITRES = ["Très facile","Facile","Moyen","Difficile","Très difficile"];
+
+</script>
+
+<script id="sons">
+/* ---------- catalogue des sons : le jeu et le back-office utilisent le même ---------- */
+const SonsOrbille = (() => {
+  const ACTIONS = [
+    {k: 'glisse', nom: 'Glissement d’une bille poussée', defaut: 'sable'},
+    {k: 'chute', nom: 'Bille qui tombe par un passage', defaut: 'poc'},
+    {k: 'sortie', nom: 'Bille qui quitte le plateau', defaut: 'poc'},
+    {k: 'cran', nom: 'Bille qui se cale dans un cran', defaut: 'aucun'},
+    {k: 'refus', nom: 'Geste impossible', defaut: 'aucun'},
+    {k: 'trio', nom: 'Trio qui disparaît', defaut: 'notes'},
+    {k: 'victoire', nom: 'Niveau réussi', defaut: 'aucun'},
+    {k: 'defaite', nom: 'Plus de coups', defaut: 'aucun'}
+  ];
+  // un son bref : liste de notes [forme, départ Hz, arrivée Hz, durée s, volume, retard s]
+  const n = (forme, f0, f1, dur, vol, ret) => [forme, f0, f1, dur, vol, ret || 0];
+  const POC = {poc: {nom: 'Poc mat', notes: [n('sine', 430, 230, .13, .035)]}, goutte: {nom: 'Goutte', notes: [n('sine', 520, 920, .09, .03)]},
+    bois: {nom: 'Bois doux', notes: [n('triangle', 210, 130, .1, .06)]}, feutre: {nom: 'Feutre', notes: [n('sine', 170, 110, .12, .07)]},
+    ancien: {nom: 'Ancien « toc » (version bois)', notes: [n('triangle', 170, 62, .16, .2), n('sine', 900, 500, .05, .05)]}};
+  const CHOIX = {
+    glisse: {sable: {nom: 'Sable fin', bruit: [700, 3200, .016]}, velours: {nom: 'Velours (grave et doux)', bruit: [150, 700, .03]},
+      soie: {nom: 'Soie (très léger)', bruit: [2500, 6000, .008]}, pierre: {nom: 'Pierre lisse', bruit: [300, 1500, .022]},
+      ancien: {nom: 'Ancien souffle (version bois)', bruit: [2000, 3400, .045]}},
+    chute: POC, sortie: POC,
+    cran: {tic: {nom: 'Tic feutré', notes: [n('sine', 700, 500, .035, .018)]}, clic: {nom: 'Clic bois', notes: [n('triangle', 320, 150, .06, .05)]},
+      ancien: {nom: 'Ancien cran (version bois)', notes: [n('triangle', 320, 140, .07, .12)]}},
+    refus: {double: {nom: 'Deux tapes sourdes', notes: [n('sine', 160, 130, .07, .05), n('sine', 140, 110, .07, .05, .1)]},
+      ancien: {nom: 'Ancien bip (version bois)', notes: [n('square', 120, 90, .09, .05)]}},
+    trio: {notes: {nom: 'Deux notes', notes: [n('sine', 1, 1, .8, .03), n('sine', 1.5, 1.5, .8, .03, .12)], montant: true},
+      carillon: {nom: 'Carillon', notes: [n('sine', 2, 2, .9, .02), n('sine', 2.5, 2.5, .9, .018, .08), n('sine', 3, 3, 1.1, .016, .16)], montant: true},
+      marimba: {nom: 'Marimba', notes: [n('triangle', 1, 1, .25, .06), n('triangle', 1.25, 1.25, .25, .05, .09), n('triangle', 1.5, 1.5, .35, .05, .18)], montant: true},
+      bulle: {nom: 'Bulle', notes: [n('sine', .8, 2.2, .14, .05)], montant: true}},
+    victoire: {melodie: {nom: 'Petite mélodie', notes: [n('sine', 523, 523, .5, .04), n('sine', 659, 659, .5, .04, .15), n('sine', 784, 784, .5, .04, .3), n('sine', 1047, 1047, 1.1, .04, .45)]},
+      cloche: {nom: 'Cloche douce', notes: [n('sine', 660, 660, 1.6, .05), n('sine', 1320, 1320, 1.2, .012)]}},
+    defaite: {basse: {nom: 'Note basse', notes: [n('sine', 220, 165, .7, .05)]}, deux: {nom: 'Deux notes descendantes', notes: [n('sine', 392, 392, .3, .035), n('sine', 294, 294, .6, .035, .2)]}}
+  };
+  const HAUTEURS = [392, 440, 523, 587, 659, 784];
+  const defaut = () => Object.fromEntries(ACTIONS.map(a => [a.k, {son: a.defaut, volume: 100}]));
+
+  function lecteur() {
+    let ctx = null, bruit = null, glide = null;
+    const reglages = defaut(), fichiers = {};
+    const volume = k => reglages[k].volume / 100;
+    function preparer() {
+      if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return true; }
+      try {
+        const C = window.AudioContext || window.webkitAudioContext; ctx = new C();
+        const l = ctx.sampleRate * 2; bruit = ctx.createBuffer(1, l, ctx.sampleRate); const d = bruit.getChannelData(0);
+        let v = 0; for (let i = 0; i < l; i++) { v += (Math.random() * 2 - 1 - v) * .35; d[i] = v; } // bruit adouci
+        brancher();
+      } catch (e) { ctx = null; }
+      return !!ctx;
+    }
+    async function charger(nom) {
+      if (fichiers[nom] !== undefined) return fichiers[nom];
+      fichiers[nom] = null;
+      try { const r = await fetch('sons/' + encodeURIComponent(nom)); fichiers[nom] = await ctx.decodeAudioData(await r.arrayBuffer()); } catch (e) {}
+      return fichiers[nom];
+    }
+    // le glissement tourne en continu, muet tant qu'aucune bille ne bouge
+    async function brancher() {
+      if (!ctx) return;
+      if (glide) { try { glide.src.stop(); } catch (e) {} glide = null; }
+      const id = reglages.glisse.son; if (id === 'aucun') return;
+      const src = ctx.createBufferSource(), gain = ctx.createGain(); gain.gain.value = 0;
+      let niveau;
+      if (id.startsWith('fichier:')) {
+        const b = await charger(id.slice(8)); if (!b || reglages.glisse.son !== id || glide) return;
+        src.buffer = b; src.connect(gain); niveau = .35;
+      } else {
+        const c = CHOIX.glisse[id] || CHOIX.glisse.sable, hp = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter();
+        hp.type = 'highpass'; hp.frequency.value = c.bruit[0]; lp.type = 'lowpass'; lp.frequency.value = c.bruit[1];
+        src.buffer = bruit; src.connect(hp); hp.connect(lp); lp.connect(gain); niveau = c.bruit[2];
+      }
+      src.loop = true; gain.connect(ctx.destination); src.start(); glide = {src, gain, niveau};
+    }
+    return {
+      reglages, preparer,
+      regler(r) { for (const a of ACTIONS) if (r && r[a.k]) Object.assign(reglages[a.k], r[a.k]); if (ctx) brancher(); },
+      glisser(v) { // v : vitesse de la bille, en crans par seconde ; se tait dès qu'elle s'arrête
+        if (!glide) return;
+        const g = v > .25 ? glide.niveau * Math.min(1, v / 3.2) * volume('glisse') : 0;
+        glide.gain.gain.setTargetAtTime(g, ctx.currentTime, g ? .05 : .025);
+      },
+      async jouer(k, rang) {
+        if (!ctx) return;
+        const id = reglages[k].son; if (id === 'aucun' || !volume(k)) return;
+        try {
+          if (id.startsWith('fichier:')) {
+            const b = await charger(id.slice(8)); if (!b) return;
+            const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = b; g.gain.value = .5 * volume(k); src.connect(g); g.connect(ctx.destination); src.start(); return;
+          }
+          const c = CHOIX[k][id]; if (!c) return;
+          const base = c.montant ? HAUTEURS[Math.min(5, rang || 0)] : 1;
+          for (const [forme, f0, f1, dur, vol, ret] of c.notes) {
+            const t = ctx.currentTime + ret, o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = forme; o.frequency.setValueAtTime(base * f0, t); o.frequency.exponentialRampToValueAtTime(base * f1, t + dur);
+            g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(Math.min(.5, vol * volume(k)), t + Math.min(.02, dur / 4)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+            o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur + .03);
+          }
+        } catch (e) {}
+      }
+    };
+  }
+  return {ACTIONS, CHOIX, defaut, lecteur};
+})();
+</script>
+<script>
+(() => {
+'use strict';
+const TAU = Math.PI * 2;
+const {N, PEG, STONE, CHANNELS, EXIT, mod} = Core;
+const CW = 402, CH = 466, CX = 201, CY = 248, K = 1; // vue exactement du dessus
+const MR = 19, GW = 21.5, BR = 194;
+const RR = [57, 111, 165];            // rayons des gorges
+const RZ = [0, 0, 0], ZC = 0;
+/* tour de sable : plus on monte vers le centre, plus le sable est clair */
+const ETAGE = ['#f4e8ce', '#d9c29b', '#bba07a'], GORGE = ['#cdb995', '#b39c78', '#96805f'], BORD = '#8d7457', SORTIE = '#ffcf3a';
+const COLS = [
+  {n: 'rouges', h: '#d63a2f'}, {n: 'bleues', h: '#2f6fe6'}, {n: 'vertes', h: '#1fa65a'}, {n: 'jaunes', h: '#f5c814'},
+  {n: 'violettes', h: '#9254de'}, {n: 'blanches', h: '#fbfaf7'}, {n: 'turquoise', h: '#17b3c4'}
+];
+const STONE_H = '#8d8a84';
+
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const angd = (a, b) => { let d = (a - b) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
+function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function mix(hex, t) {
+  const n = parseInt(hex.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255], to = t > 0 ? 255 : 0, k = Math.abs(t);
+  return 'rgb(' + c.map(v => Math.round(v + (to - v) * k)).join(',') + ')';
+}
+const proj = (x, y, z) => [CX + x, CY + y * K - z];
+const polar = (r, a, z) => proj(r * Math.cos(a), r * Math.sin(a), z);
+const slotA = (i, u) => u * TAU / N[i] - Math.PI / 2;
+const ringPos = (i, u) => polar(RR[i], slotA(i, u), RZ[i]);
+const planeAt = (px, py, z) => { const x = px - CX, y = (py - CY + z) / K; return {x, y, r: Math.hypot(x, y), a: Math.atan2(y, x)}; };
+
+/* ---------- mise à l'échelle ---------- */
+const bezel = $('bezel'), cv = $('cv'), ctx = cv.getContext('2d');
+let RS = 2;
+function fit() {
+  if (!innerWidth || !innerHeight) return 1; // cadre masqué : on attendra qu’il s’affiche
+  const nu = innerWidth < 560;
+  document.body.classList.toggle('nu', nu);
+  let s, h = 874;
+  if (nu) { s = innerWidth / 402; h = clamp(innerHeight / s, 764, 900); s = Math.min(s, innerHeight / h); }
+  else s = Math.min((innerWidth - 30) / 402, (innerHeight - 30) / 874);
+  bezel.style.height = h + 'px';
+  bezel.style.margin = (-h / 2) + 'px 0 0 -201px';
+  bezel.style.transform = 'scale(' + s + ')';
+  return s;
+}
+const S0 = fit();
+addEventListener('resize', fit);
+RS = clamp(Math.ceil((window.devicePixelRatio || 1) * S0 * 2) / 2, 1.5, 3);
+cv.width = CW * RS; cv.height = CH * RS;
+
+/* ---------- trajectoire d'une rigole : toute droite, d'un trou à l'autre ---------- */
+function chanGeom(c) {
+  const a = slotA(c.to, c.t), r0 = c.from < 0 ? 0 : RR[c.from], r1 = RR[c.to];
+  const z0 = c.from < 0 ? ZC : RZ[c.from], z1 = RZ[c.to];
+  return {a, r0, r1,
+    at(t) { // t de 0 à 1 : la hauteur suit t, la bille file donc droit à l'écran
+      const r = r0 + (r1 - r0) * t;
+      return [r * Math.cos(a), r * Math.sin(a), z0 + (z1 - z0) * t];
+    }};
+}
+const GEOM = CHANNELS.map(chanGeom);
+
+/* ---------- plateau vu du dessus : des étages mats, la profondeur vient des ombres ---------- */
+function buildBoard(pegs, hasTrap) {
+  const c = document.createElement('canvas'); c.width = CW * RS; c.height = CH * RS;
+  const g = c.getContext('2d'); g.scale(RS, RS);
+  const disc = (r, col, blur, off) => {
+    g.save();
+    if (blur) { g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = blur * RS; g.shadowOffsetY = off * RS; g.shadowOffsetX = off * RS / 2; }
+    g.fillStyle = col; g.beginPath(); g.arc(CX, CY, r, 0, TAU); g.fill(); g.restore();
+  };
+  const groove = i => { // une gorge en creux : l'ombre des murets tombe dedans
+    g.save(); g.beginPath(); g.arc(CX, CY, RR[i] + GW, 0, TAU); g.arc(CX, CY, RR[i] - GW, 0, TAU, true); g.clip();
+    g.fillStyle = GORGE[i]; g.fillRect(0, 0, CW, CH);
+    g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 8 * RS; g.shadowOffsetY = 5 * RS; g.shadowOffsetX = 3 * RS; g.lineWidth = 12; g.strokeStyle = '#000';
+    for (const r of [RR[i] + GW + 6, RR[i] - GW - 6]) { g.beginPath(); g.arc(CX, CY, r, 0, TAU); g.stroke(); }
+    g.restore();
+    for (let s = 0; s < N[i]; s++) { // un léger creux marque chaque cran
+      const [x, y] = ringPos(i, s);
+      g.fillStyle = 'rgba(70,45,15,.13)'; g.beginPath(); g.arc(x, y, 9, 0, TAU); g.fill();
+    }
+  };
+  disc(BR, BORD, 18, 9);
+  disc(RR[2] + GW + 1, ETAGE[2]); groove(2);
+  disc(RR[2] - GW, ETAGE[1], 13, 6); groove(1);
+  disc(RR[1] - GW, ETAGE[0], 13, 6); groove(0);
+  disc(RR[0] - GW, '#fbf3e0', 9, 4);
+  disc(22, GORGE[0]);
+  g.save(); g.beginPath(); g.arc(CX, CY, 22, 0, TAU); g.clip(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 7 * RS; g.shadowOffsetY = 4 * RS;
+  g.lineWidth = 10; g.strokeStyle = '#000'; g.beginPath(); g.arc(CX, CY, 27, 0, TAU); g.stroke(); g.restore();
+  // un passage : une vraie ouverture dans le muret, de la couleur des gorges
+  const opening = (a, r0, r1, c0, c1) => {
+    g.save(); g.translate(CX, CY); g.rotate(a);
+    const lg = g.createLinearGradient(r0, 0, r1, 0); lg.addColorStop(0, c0); lg.addColorStop(1, c1);
+    g.fillStyle = lg; g.fillRect(r0, -17, r1 - r0, 34);
+    g.strokeStyle = 'rgba(60,38,12,.55)'; g.lineWidth = 2; g.beginPath();
+    g.moveTo(r0 + 3, -17); g.lineTo(r1 - 3, -17); g.moveTo(r0 + 3, 17); g.lineTo(r1 - 3, 17); g.stroke();
+    g.restore();
+  };
+  GEOM.forEach((G_, n) => {
+    const {from, to} = CHANNELS[n];
+    if (from < 0) opening(G_.a, 19, RR[0] - GW + 2.5, GORGE[0], GORGE[0]);
+    else opening(G_.a, RR[from] + GW - 2.5, RR[to] - GW + 2.5, GORGE[from], GORGE[to]);
+  });
+  if (hasTrap) opening(slotA(EXIT.ring, EXIT.s), RR[2] + GW - 2.5, BR + .5, GORGE[2], SORTIE);
+  for (const [i, s] of pegs) { // cheville de laiton, vue de dessus
+    const [x, y] = ringPos(i, s);
+    g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 6 * RS; g.shadowOffsetY = 4 * RS; g.shadowOffsetX = 2 * RS;
+    g.fillStyle = '#6e4c1c'; g.beginPath(); g.arc(x, y, 12, 0, TAU); g.fill(); g.restore();
+    const rg = g.createRadialGradient(x - 3, y, 1, x, y, 9);
+    rg.addColorStop(0, '#f3d995'); rg.addColorStop(1, '#a67a2c');
+    g.fillStyle = rg; g.beginPath(); g.arc(x, y, 8, 0, TAU); g.fill();
+  }
+  return c;
+}
+
+/* ---------- billes mates, en léger relief ---------- */
+const SZ = 2 * MR + 8, SPR = {};
+function sprite(fn) {
+  const c = document.createElement('canvas'); c.width = c.height = Math.ceil(SZ * RS);
+  const g = c.getContext('2d'); g.scale(RS, RS); g.translate(SZ / 2, SZ / 2); fn(g); return c;
+}
+function bodySprite(col) {
+  if (SPR[col]) return SPR[col];
+  const hex = col === STONE ? STONE_H : COLS[col].h, m = MR;
+  return SPR[col] = sprite(g => {
+    g.fillStyle = hex; g.beginPath(); g.arc(0, 0, m, 0, TAU); g.fill();
+    const rg = g.createRadialGradient(-m * .32, -m * .38, m * .1, 0, 0, m);
+    rg.addColorStop(0, 'rgba(255,255,255,.48)'); rg.addColorStop(.5, 'rgba(255,255,255,0)'); rg.addColorStop(.72, 'rgba(0,0,0,.02)'); rg.addColorStop(1, 'rgba(0,0,0,.34)');
+    g.fillStyle = rg; g.fill();
+    g.strokeStyle = 'rgba(50,30,10,.35)'; g.lineWidth = 1; g.beginPath(); g.arc(0, 0, m - .5, 0, TAU); g.stroke();
+  });
+}
+const SHADOW = () => SPR.sh || (SPR.sh = sprite(g => {
+  const rg = g.createRadialGradient(0, 0, MR * .45, 0, 0, MR * 1.2);
+  rg.addColorStop(0, 'rgba(50,28,6,.6)'); rg.addColorStop(1, 'rgba(50,28,6,0)');
+  g.fillStyle = rg; g.beginPath(); g.arc(0, 0, MR * 1.2, 0, TAU); g.fill();
+}));
+const SPECK = [];
+{ const R = rng(9); for (let i = 0; i < 16; i++) { const z = R() * 2 - 1, a = R() * TAU, r = Math.sqrt(1 - z * z) * .93; SPECK.push([r * Math.cos(a), r * Math.sin(a), z * .93]); } }
+function roll(m, dx, dy) { // fait tourner la bille d'autant qu'elle a parcouru
+  const d = Math.hypot(dx, dy); if (d < .02) return;
+  const ux = -dy / d, uy = dx / d, th = d / MR, c = Math.cos(th), s = Math.sin(th), R = m.R;
+  for (let k = 0; k < 9; k += 3) {
+    const x = R[k], y = R[k + 1], z = R[k + 2], dot = (ux * x + uy * y) * (1 - c);
+    R[k] = x * c + uy * z * s + ux * dot;
+    R[k + 1] = y * c - ux * z * s + uy * dot;
+    R[k + 2] = z * c + (ux * y - uy * x) * s;
+  }
+  if ((m.turn = (m.turn || 0) + 1) % 40 === 0) { // garde le repère d'équerre
+    const n = (a, b, c2) => { const l = Math.hypot(a, b, c2); return [a / l, b / l, c2 / l]; };
+    const e = n(R[0], R[1], R[2]); const p = e[0] * R[3] + e[1] * R[4] + e[2] * R[5];
+    const f = n(R[3] - p * e[0], R[4] - p * e[1], R[5] - p * e[2]);
+    m.R = [...e, ...f, e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]];
+  }
+}
+const newR = () => { const R = [1, 0, 0, 0, 1, 0, 0, 0, 1], m = {R}; roll(m, Math.random() * 90 - 45, Math.random() * 90 - 45); return m.R; };
+const rot = (R, p) => [R[0] * p[0] + R[3] * p[1] + R[6] * p[2], R[1] * p[0] + R[4] * p[1] + R[7] * p[2], R[2] * p[0] + R[5] * p[1] + R[8] * p[2]];
+
+/* ---------- son ---------- */
+const lecteur = SonsOrbille.lecteur(), AU = {on: true};
+const audioInit = () => { if (AU.on) lecteur.preparer(); };
+const son = (k, rang) => { if (AU.on) lecteur.jouer(k, rang); };
+const glisse = v => lecteur.glisser(AU.on ? v : 0);
+// les choix faits dans le back-office (lanceur du PC seulement)
+if (location.protocol === 'http:') fetch('sons.json', {cache: 'no-store'}).then(r => r.ok && r.json()).then(r => r && lecteur.regler(r)).catch(() => {});
+
+/* ---------- partie ---------- */
+let G = null, levelIdx = -1, curCfg = null, idc = 0;
+const ptrs = new Map();
+const mk = color => ({id: ++idc, color, u: 0, t: 0, R: newR(), px: null, py: null, shake: 0, mt: 0});
+
+// un niveau du parcours a son plateau et sa réserve fixes
+function tirage(cfg) {
+  if (!cfg.plateau) return null;
+  let x = 0;
+  return {rings: N.map(n => Array.from({length: n}, () => { const c = cfg.plateau[x++]; return c === '.' ? null : c === '#' ? PEG : c === '*' ? STONE : +c; })),
+    bag: [...cfg.reserve].map(Number)};
+}
+function newGame(cfg) {
+  ptrs.clear();
+  const rand = Math.random, pegs = cfg.pegs || [];
+  const pris = tirage(cfg), rings = pris ? pris.rings : Core.fill(cfg, rand);
+  Core.passages(cfg.rares); GEOM.splice(0, GEOM.length, ...CHANNELS.map(chanGeom));
+  G = {
+    cfg, need: cfg.need || 3, pegs, board: buildBoard(pegs, (cfg.traps || 0) > 0),
+    rings: rings.map(R => R.map((v, s) => { if (v === null || v === PEG) return null; const m = mk(v); m.u = m.t = s; return m; }).filter(Boolean)),
+    center: null, trans: [], dying: [], bag: cfg.demo ? [] : pris ? pris.bag : Core.makeBag(cfg, rand), goals: (cfg.goals || []).map(g => ({...g, done: 0})),
+    coups: 0, traps: cfg.traps || 0, undo: [], pre: null, popWait: 0, pops: null, chain: 0,
+    fx: [], texts: [], spawn: .5, timer: 0, over: false, paused: false, msg: '', msgT: 0, T: 0
+  };
+}
+// état logique : sert aux alignements et à l'annulation
+function grid() {
+  const g = N.map(n => new Array(n).fill(null));
+  for (const [i, s] of G.pegs) g[i][s] = PEG;
+  G.rings.forEach((R, i) => { for (const m of R) g[i][mod(Math.floor(m.u + .5 + 1e-4), N[i])] = m.color; });
+  return g;
+}
+const snapshot = () => ({rings: G.rings.map((R, i) => R.map(m => [mod(Math.round(m.t), N[i]), m.color])), center: G.center ? G.center.color : null,
+  bag: G.bag.slice(), goals: G.goals.map(g => g.done), coups: G.coups, traps: G.traps});
+const boardKey = () => JSON.stringify(G.rings.map((R, i) => R.map(m => mod(Math.round(m.t), N[i]) + ':' + m.color).sort()));
+function restore(s) {
+  G.rings = s.rings.map(R => R.map(([u, c]) => { const m = mk(c); m.u = m.t = u; return m; }));
+  G.center = null; if (s.center !== null) { G.center = mk(s.center); G.center.drop = 1; G.center.vz = 0; G.center.h = 0; G.center.ox = G.center.oy = 0; G.timer = G.cfg.timer || 0; }
+  G.bag = s.bag.slice(); G.goals.forEach((g, i) => g.done = s.goals[i]); G.coups = s.coups; G.traps = s.traps;
+  G.trans = []; G.dying = []; G.pops = null; G.pre = null; G.spawn = .2;
+}
+function undo() {
+  if (!G || !G.undo.length || G.pre || G.trans.length || ptrs.size || restantes() <= 0) return;
+  G.annul = (G.annul || 0) + 1;
+  restore(G.undo.pop()); suivi.annulations++; G.over = false; suivi.note = false; trace('U'); updateHud();
+}
+const restantes = () => G.cfg.annulations == null ? Infinity : G.cfg.annulations - (G.annul || 0);
+/* chaque geste est noté : instant et cases changées (2 signes par case : sa place, puis son contenu) */
+const CASES = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuv';
+const enTexte = () => grid().map(R => R.map(v => v === null ? '.' : v === PEG ? '#' : v === STONE ? '*' : v).join('')).join('');
+function trace(signe) {
+  if (!G || G.cfg.demo || !suivi.gestes || suivi.gestes.length >= 400) return;
+  const s = enTexte(), t = suivi.debut ? Math.round((Date.now() - suivi.debut) / 1000) : 0;
+  let d = ''; for (let i = 0; i < s.length; i++) if (s[i] !== suivi.vu[i]) d += CASES[i] + s[i];
+  suivi.vu = s; suivi.gestes.push(signe + t + ':' + d);
+}
+function beginCoup() { if (!suivi.debut) suivi.debut = Date.now(); G.hint = null; if (!G.pre) G.pre = {snap: snapshot(), key: boardKey(), moved: false}; }
+const busy = () => G.trans.length > 0 || G.pops !== null || G.pre !== null;
+
+/* ---------- mouvement sur un anneau, en « crans » ---------- */
+const pegsOf = i => G.pegs.filter(p => p[0] === i).map(p => p[1]);
+function pushBy(i, m, d) { // avance m de d crans (signé) en poussant les billes devant elle
+  const n = N[i], sg = Math.sign(d); if (!sg) return;
+  let amt = Math.abs(d);
+  const gap = (a, b) => { let g = mod(sg * (b - a), n); return g; };
+  const ahead = G.rings[i].filter(b => b !== m).map(b => ({b, g: gap(m.u, b.u)})).sort((p, q) => p.g - q.g);
+  // butée : une cheville limite la course au jeu disponible devant la bille
+  let peg = Infinity; for (const p of pegsOf(i)) { const g = gap(m.u, p); if (g > 1e-6 && g < peg) peg = g; }
+  if (peg < Infinity) amt = Math.min(amt, Math.max(0, peg - 1 - ahead.filter(x => x.g < peg).length));
+  if (amt <= 0) return;
+  let prevOld = m.u, delta = amt;
+  m.u = mod(m.u + sg * amt, n);
+  for (const {b} of ahead) {
+    const g = gap(prevOld, b.u), move = delta - Math.max(0, g - 1);
+    if (move <= 1e-6) break;
+    prevOld = b.u; b.u = mod(b.u + sg * move, n); b.t = b.u; delta = move;
+  }
+}
+function release(i) { // chaque bille retombe dans le cran le plus proche
+  const n = N[i], used = new Set(pegsOf(i));
+  for (const m of G.rings[i].slice().sort((a, b) => a.u - b.u)) {
+    let s = mod(Math.floor(m.u + .5 + 1e-4), n), k = 1;
+    while (used.has(s)) { s = mod(Math.floor(m.u) + k, n); k++; }
+    used.add(s); m.t = s;
+  }
+}
+function stepRings(dt) {
+  G.rings.forEach((R, i) => {
+    const held = [...ptrs.values()].some(p => p.mode === 'slide' && p.ring === i);
+    for (const it of ptrs.values()) if (it.mode === 'slide' && it.ring === i) {
+      // bille lourde : elle suit le doigt avec retard et à vitesse limitée
+      const want = clamp((it.target - it.done) * 9, -4.2, 4.2) * [1, 1.5, 2][i];
+      it.v += (want - it.v) * Math.min(1, dt * 11);
+      const before = it.m.u;
+      pushBy(i, it.m, it.v * dt);
+      let moved = it.m.u - before; if (moved > N[i] / 2) moved -= N[i]; if (moved < -N[i] / 2) moved += N[i];
+      it.done += moved; it.m.t = it.m.u;
+      const cran = Math.round(it.done); if (cran !== (it.cran || 0)) { it.cran = cran; son('cran'); }
+      if (Math.abs(it.v) > .4 && Math.abs(moved) < 1e-6) { it.v = 0; it.target = it.done; }
+      
+    }
+    if (held) return;
+    const n = N[i];
+    for (const m of R) {
+      let d = mod(m.t - m.u, n); if (d > n / 2) d -= n;
+      if (Math.abs(d) < .002) m.u = mod(m.t, n); else m.u = mod(m.u + d * Math.min(1, dt * 9), n);
+    }
+  });
+}
+const settled = () => G.rings.every((R, i) => R.every(m => Math.abs(m.u - mod(m.t, N[i])) < .002));
+const at = (i, s) => G.rings[i].find(m => mod(Math.round(m.u), N[i]) === s);
+const isFree = (i, s) => !at(i, s) && !pegsOf(i).includes(s) && !G.trans.some(m => m.ch && m.ch.to === i && m.ch.t === s);
+function say(msg) { G.msg = msg; G.msgT = 3; updateHud(); }
+
+function launch(m, n) { // envoie une bille dans la rigole n
+  const c = CHANNELS[n];
+  for (const [id, it] of ptrs) if (it.m === m) ptrs.delete(id);
+  if (c.from < 0) { G.center = null; G.spawn = .5; }
+  else { G.rings[c.from].splice(G.rings[c.from].indexOf(m), 1); release(c.from); }
+  m.ch = c; m.n = n; m.s = 0; m.v = c.from < 0 ? .5 : .35;
+  G.trans.push(m);
+}
+function dropOut(m) { // sortie
+  G.rings[EXIT.ring].splice(G.rings[EXIT.ring].indexOf(m), 1); release(EXIT.ring);
+  if (G.traps < 99) G.traps--; const [x, y] = ringPos(EXIT.ring, EXIT.s); G.dying.push({m, x, y, t: 0, fall: true}); son('sortie');
+}
+function updateTrans(dt) {
+  for (let k = G.trans.length - 1; k >= 0; k--) {
+    const m = G.trans[k], geo = GEOM[m.n];
+    if (m.s < 1) { // la bille accélère en dévalant la pente
+      m.v += dt * 2.3; m.s = Math.min(1, m.s + m.v * dt);
+      if (m.s >= 1) { m.land = 0; son('chute'); }
+    } else { // arrivée : elle file un peu le long de la gorge, revient et se cale
+      m.land += dt;
+      if (m.land > .12) {
+        G.trans.splice(k, 1); const i = m.ch.to; m.u = m.t = m.ch.t; m.ch = null; G.rings[i].push(m);
+      }
+    }
+  }
+}
+function transPos(m) {
+  const geo = GEOM[m.n];
+  if (m.s < 1) { const p = geo.at(m.s); return proj(p[0], p[1], p[2]); }
+  return polar(geo.r1, geo.a, RZ[m.ch.to]);
+}
+function updateSpawn(dt) {
+  if (G.cfg.demo || G.over) return;
+  if (!G.center) {
+    G.spawn -= dt;
+    if (G.spawn <= 0 && G.bag.length && !busy()) {
+      const m = mk(G.bag.shift()); m.h = 190; m.vz = 0; m.drop = 0; m.ox = m.oy = 0; G.center = m; G.timer = G.cfg.timer || 0; updateHud();
+    }
+    return;
+  }
+  const m = G.center;
+  if (m.drop < 1) { // chute, rebonds, repos
+    m.vz -= 900 * dt; m.h += m.vz * dt;
+    if (m.h <= 0) { m.h = 0; if (-m.vz < 70) { m.drop = 1; m.vz = 0; } else { m.vz = -m.vz * .32; } }
+    return;
+  }
+  if (G.cfg.timer && !busy() && !ptrs.size) {
+    G.timer -= dt;
+    if (G.timer <= 0) {
+      const ok = CHANNELS.map((c, n) => n).filter(n => CHANNELS[n].from < 0 && isFree(0, CHANNELS[n].t));
+      if (ok.length) { beginCoup(); G.pre.moved = true; launch(m, ok[Math.floor(Math.random() * ok.length)]); }
+      else { G.timer = G.cfg.timer; say('Aucune place en face des rigoles : le sablier repart.'); }
+    }
+  }
+}
+
+/* ---------- fin d'un coup et éclats ---------- */
+function resolve(dt) {
+  if (G.pops) { // les billes brillent puis disparaissent
+    G.popWait += dt;
+    if (G.popWait > .55) doPop();
+    return;
+  }
+  if (ptrs.size || G.trans.length || !settled()) return;
+  if (!G.pre) return;
+  let pre = G.pre; G.pre = null;
+  trace(pre.moved ? 'T' : 'P');
+  // reprendre aussitôt la même bille pour corriger sa place ne coûte pas un second coup
+  // (seulement pour un glissement : faire tomber ou sortir une bille reste un coup à part)
+  const d = G.dernier; G.dernier = null;
+  if (d && !pre.moved && pre.bille === d.m && G.undo[G.undo.length - 1] === d.snap) {
+    G.undo.pop(); G.coups--; pre = {snap: d.snap, key: d.key, bille: d.m, moved: false};
+  }
+  if (boardKey() === pre.key && !pre.moved) { updateHud(); return; }
+  G.coups++; G.undo.push(pre.snap); if (G.undo.length > 30) G.undo.shift();
+  G.chain = 0;
+  const found = Core.lines(grid(), G.need);
+  if (found.length) { G.pops = found; G.popWait = 0; } else {
+    if (pre.bille && !pre.moved) G.dernier = {m: pre.bille, snap: pre.snap, key: pre.key};
+    endCheck();
+  }
+  updateHud();
+}
+function doPop() {
+  const gr = grid(), found = G.pops; G.pops = null;
+  const cells = new Map();
+  for (const L of found) for (const [i, s] of L) cells.set(i * 100 + s, [i, s]);
+  const list = [...cells.values()], stones = Core.brokenStones(gr, list), popped = found.map(L => ({ring: L[0][0], color: gr[L[0][0]][L[0][1]]}));
+  if (G.traps < 99) G.traps += found.length;
+  for (const [i, s] of list.concat(stones)) {
+    const m = at(i, s); if (!m) continue;
+    G.rings[i].splice(G.rings[i].indexOf(m), 1);
+    const [x, y] = ringPos(i, s), hex = m.color === STONE ? STONE_H : COLS[m.color].h;
+    G.fx.push({k: 'ring', x, y: y, t: 0, hex});
+    for (let j = 0; j < 7; j++) { const a = Math.random() * TAU, v = 25 + Math.random() * 70; G.fx.push({k: 'p', x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 45, t: 0, life: .7 + Math.random() * .5, hex: Math.random() < .3 ? '#fff6da' : hex, s: 1.2 + Math.random() * 2}); }
+  }
+  Core.score(G.goals, popped, stones.length);
+  trace('X');
+  son('trio', found.length - 1);
+  if (found.length > 1) G.texts.push({x: CX, y: 80, t: 0, s: found.length + ' trios d’un coup'});
+  updateHud(); endCheck();
+}
+function endCheck() {
+  if (G.cfg.demo || G.over) return;
+  if (G.goals.length && G.goals.every(g => g.done >= g.n)) { suivi.fin = Date.now(); G.over = true; setTimeout(() => { son('victoire'); finish(true); }, 1000); }
+  else if (G.cfg.coups && G.coups >= G.cfg.coups) { suivi.fin = Date.now(); G.over = true; setTimeout(() => { son('defaite'); finish(false); }, 900); }
+}
+
+/* ---------- le doigt ---------- */
+function toLocal(e) { const r = cv.getBoundingClientRect(); return {x: (e.clientX - r.left) * CW / r.width, y: (e.clientY - r.top) * CH / r.height}; }
+function startTouch(id, p) {
+  if (!G || G.paused || G.over || G.trans.length || G.pops || ptrs.size) return;
+  const c = G.center;
+  if (c && c.drop >= 1) {
+    const [x, y] = proj(0, 0, ZC);
+    if (Math.hypot(p.x - x, p.y - y) < 30) { ptrs.set(id, {mode: 'center', m: c, sx: p.x, sy: p.y, deny: false}); return; }
+  }
+  let best = null, bd = 30, bi = 0;
+  G.rings.forEach((R, i) => R.forEach(m => { if (m.color === undefined) return; const [x, y] = ringPos(i, m.u), d = Math.hypot(p.x - x, p.y - (y)); if (d < bd) { bd = d; best = m; bi = i; } }));
+  if (!best) return;
+  beginCoup(); G.pre.bille = best;
+  const q = planeAt(p.x, p.y, RZ[bi]);
+  ptrs.set(id, {mode: 'slide', ring: bi, m: best, a: q.a, r0: q.r, sx: p.x, sy: p.y, target: 0, done: 0, v: 0, u0: best.u, far: 0, when: performance.now()});
+}
+function moveTouch(id, p) {
+  const it = ptrs.get(id); if (!it || !G) return;
+  if (it.mode === 'center') {
+    const dx = p.x - it.sx, dy = (p.y - it.sy) / K, d = Math.hypot(dx, dy), m = it.m;
+    const k = Math.min(1, d / 26) * 6 / (d || 1); m.ox = dx * k; m.oy = dy * k;
+    if (d > 26) {
+      const a = Math.atan2(dy, dx); let best = -1, bd = 9;
+      CHANNELS.forEach((c, n) => { if (c.from < 0) { const q = Math.abs(angd(slotA(0, c.t), a)); if (q < bd) { bd = q; best = n; } } });
+      if (isFree(0, CHANNELS[best].t)) { m.ox = m.oy = 0; beginCoup(); G.pre.moved = true; launch(m, best); }
+      else if (!it.deny) { it.deny = true; m.shake = .4; son('refus'); say('Pas de place au bout de cette rigole : dégage le cran d’abord.'); }
+    }
+    return;
+  }
+  it.far = Math.max(it.far, Math.hypot(p.x - it.sx, p.y - it.sy));
+  const i = it.ring, q = planeAt(p.x, p.y, RZ[i]), out = q.r - it.r0, along = Math.abs(angd(q.a, planeAt(it.sx, it.sy, RZ[i]).a)) * RR[i];
+  // geste vers l'extérieur : descente par la rigole (ou la trappe) la plus proche
+  if (out > 24 && out > along) {
+    const s = mod(Math.round(it.m.u), N[i]);
+    if (Math.abs(mod(it.m.u - s + N[i] / 2, N[i]) - N[i] / 2) < .3) {
+      const n = CHANNELS.findIndex(c => c.from === i && c.s === s);
+      if (n >= 0) {
+        if (isFree(CHANNELS[n].to, CHANNELS[n].t)) { it.m.u = it.m.t = s; G.pre.moved = true; ptrs.delete(id); launch(it.m, n); }
+        else if (!it.deny) { it.deny = true; it.m.shake = .4; son('refus'); say('Le cran d’arrivée est occupé.'); }
+        return;
+      }
+      if (i === EXIT.ring && s === EXIT.s && G.traps > 0) { it.m.u = it.m.t = s; G.pre.moved = true; ptrs.delete(id); dropOut(it.m); updateHud(); return; }
+      if (!it.deny && out > 34) { it.deny = true; it.m.shake = .4; son('refus'); say('Pas de rigole ici : amène la bille devant un passage.'); }
+    }
+    return;
+  }
+  let da = angd(q.a, it.a); it.a = q.a;
+  if (q.r < 20) da = 0;
+  it.target += da * N[i] / TAU;
+}
+// où peut partir cette bille sans la pousser le long de l'anneau ?
+const ouverture = () => G && !G.cfg.demo && !G.over && G.coups === 0; // premier coup : n'importe quelle bille s'évacue
+function evacuer(i, m) {
+  if (m.color === STONE) return false;
+  beginCoup(); G.pre.moved = true; G.rings[i].splice(G.rings[i].indexOf(m), 1); release(i);
+  const [x, y] = ringPos(i, m.u); G.dying.push({m, x, y, t: 0, fall: true}); son('sortie'); return true;
+}
+function way(i, m) {
+  if (m.color === undefined) return null;
+  const s = mod(Math.round(m.u), N[i]);
+  const n = CHANNELS.findIndex(c => c.from === i && c.s === s);
+  if (n >= 0) return isFree(CHANNELS[n].to, CHANNELS[n].t) ? {n} : null;
+  return i === EXIT.ring && s === EXIT.s && G.traps > 0 ? {exit: true} : null;
+}
+function send(i, m) {
+  if (ouverture()) return evacuer(i, m);
+  const w = way(i, m); if (!w) return false;
+  beginCoup(); G.pre.moved = true; m.u = m.t = mod(Math.round(m.u), N[i]);
+  if (w.exit) { dropOut(m); updateHud(); } else launch(m, w.n);
+  return true;
+}
+function askHint() {
+  if (!G || busy() || ptrs.size || G.over) return;
+  if (ouverture()) { say('Touche la bille de ton choix : elle quitte le plateau.'); return; }
+  const st = {rings: grid(), bag: G.center ? [G.center.color] : [], exits: G.traps};
+  const h = Core.hint(st, G.goals, G.need);
+  if (!h) { say('Je ne vois pas de trio proche. Annule un coup ou recommence.'); return; }
+  suivi.indices++; trace('H'); G.hint = h.mv; const m = h.mv;
+  const txt = m.type === 'out' ? 'Touche la bille entourée pour la sortir.' : m.type === 'down' ? 'Touche la bille entourée pour la faire descendre.'
+    : m.type === 'launch' ? 'Glisse la bille du centre vers la rigole indiquée.'
+    : 'Pousse la bille entourée de ' + m.k + ' cran' + (m.k > 1 ? 's' : '') + ', dans le sens de la flèche.';
+  say(txt + (h.now ? '' : h.seulement ? ' Cela ouvre de la place.' : ' Cela prépare un trio.')); G.msgT = 9;
+}
+function endTouch(id) {
+  const it = ptrs.get(id); if (!it) return; ptrs.delete(id);
+  if (it.mode === 'center') { it.m.ox = it.m.oy = 0; return; }
+  if (it.far < 9 && performance.now() - it.when < 450) { if (send(it.ring, it.m)) return; }
+  // le geste se termine sur le cran visé, sans élan
+  const n = N[it.ring], rest = it.target - it.done;
+  if (Math.abs(rest) > .05) pushBy(it.ring, it.m, clamp(Math.round(it.u0 + it.target) - it.m.u - n * Math.round((Math.round(it.u0 + it.target) - it.m.u) / n), -1, 1));
+  release(it.ring);
+}
+cv.addEventListener('pointerdown', e => { e.preventDefault(); audioInit(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} startTouch(e.pointerId, toLocal(e)); });
+cv.addEventListener('pointermove', e => { if (ptrs.has(e.pointerId)) moveTouch(e.pointerId, toLocal(e)); });
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(ev, e => endTouch(e.pointerId));
+cv.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ---------- boucle ---------- */
+function update(dt) {
+  G.T += dt;
+  stepRings(dt); updateTrans(dt); updateSpawn(dt); resolve(dt);
+  if (G.msgT > 0) { G.msgT -= dt; if (G.msgT <= 0) updateHud(); }
+  $('b-undo').disabled = !G.undo.length || restantes() <= 0 || !!G.pre || G.trans.length > 0 || G.pops !== null;
+  for (let i = G.fx.length - 1; i >= 0; i--) { const f = G.fx[i]; f.t += dt; if (f.k === 'p') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 130 * dt; if (f.t > f.life) G.fx.splice(i, 1); } else if (f.t > .8) G.fx.splice(i, 1); }
+  for (let i = G.texts.length - 1; i >= 0; i--) { G.texts[i].t += dt; if (G.texts[i].t > 1.8) G.texts.splice(i, 1); }
+  for (let i = G.dying.length - 1; i >= 0; i--) { G.dying[i].t += dt; if (G.dying[i].t > .5) G.dying.splice(i, 1); }
+}
+function drawMarble(d) {
+  const m = d.m, sc = d.sc, s = SZ * sc;
+  let X = d.x; const Y = d.y;
+  if (m.shake > 0) X += Math.sin(m.shake * 55) * 2.4;
+  ctx.globalAlpha = d.al;
+  ctx.drawImage(bodySprite(m.color), X - s / 2, Y - s / 2, s, s);
+  if (m.color === STONE) { // les galets gardent leurs grains, qui montrent qu'ils roulent
+    for (let k = 0; k < SPECK.length; k++) {
+      const p = rot(m.R, SPECK[k]); if (p[2] < 0) continue;
+      ctx.fillStyle = k % 2 ? 'rgba(255,255,255,.3)' : 'rgba(0,0,0,.34)';
+      ctx.beginPath(); ctx.arc(X + p[0] * MR * sc, Y + p[1] * MR * sc, (.8 + (k % 3) * .7) * (.5 + p[2] * .5), 0, TAU); ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+function drawExit() {
+  const x = CX, y = CY + BR - 2, b = Math.sin(G.T * 4) * 1.5;
+  ctx.save(); ctx.lineJoin = 'round';
+  ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 5 * RS;
+  ctx.fillStyle = SORTIE; ctx.strokeStyle = '#3a2000'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(x - 38, y - 8); ctx.lineTo(x + 38, y - 8); ctx.lineTo(x + 38, y + 8); ctx.lineTo(x - 38, y + 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+  const t = y + 10 + b;
+  ctx.beginPath(); ctx.moveTo(x - 16, t); ctx.lineTo(x + 16, t); ctx.lineTo(x, t + 12); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.shadowColor = 'transparent'; ctx.fillStyle = '#2a1600'; ctx.font = '700 13px Outfit, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('SORTIE', x, y + .5); ctx.restore();
+}
+function draw(dt) {
+  ctx.setTransform(RS, 0, 0, RS, 0, 0); ctx.clearRect(0, 0, CW, CH);
+  ctx.drawImage(G.board, 0, 0, CW, CH);
+  if (G.cfg.timer && G.center) {
+    const f = clamp(G.timer / G.cfg.timer, 0, 1);
+    ctx.beginPath(); ctx.ellipse(CX, CY - ZC, 26.5, 26.5 * K, 0, -Math.PI / 2, -Math.PI / 2 + TAU * f);
+    ctx.strokeStyle = f < .3 ? '#ff7a4d' : '#ffe9ad'; ctx.lineWidth = 3.6; ctx.lineCap = 'round'; ctx.stroke();
+  }
+  const L = [];
+  const add = (m, x, y, extra) => L.push({m, x, y, sc: 1, al: 1, key: y, ...extra});
+  G.rings.forEach((R, i) => R.forEach(m => { const [x, y] = ringPos(i, m.u); add(m, x, y); }));
+  for (const m of G.trans) { const [x, y] = transPos(m); add(m, x, y, {key: y + 8}); }
+  if (G.center) {
+    const m = G.center, [x, y] = proj(m.ox, m.oy, ZC);
+    add(m, x, y, {key: y + 40, sc: 1 + m.h / 320, h: m.h});
+  }
+  for (const d of L) { // ombres
+    const h = d.h || 0, k = 1 - Math.min(.6, h / 320);
+    ctx.globalAlpha = k; const w = SZ * k;
+    ctx.drawImage(SHADOW(), d.x - w / 2 + 3 + h / 12, d.y - w / 2 + 5 + h / 8, w, w);
+  }
+  ctx.globalAlpha = 1;
+  // le roulement suit le déplacement réel à l'écran
+  for (const d of L) {
+    const m = d.m;
+    if (m.px != null && m !== G.center) roll(m, d.x - m.px, d.y - m.py);
+    if (m === G.center && m.px != null) roll(m, d.x - m.px, (d.y - m.py) * .25);
+    m.px = d.x; m.py = d.y; if (m.shake > 0) m.shake -= dt;
+  }
+  // aperçu : ce qui éclaterait si on lâchait maintenant
+  let glow = G.pops;
+  if (!glow && [...ptrs.values()].some(p => p.mode === 'slide')) glow = Core.lines(grid(), G.need);
+  if (glow) {
+    const a = G.pops ? .35 + .4 * smooth(G.popWait / .55) : .3 + .1 * Math.sin(G.T * 6);
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const line of glow) {
+      ctx.beginPath();
+      line.forEach(([i, s], k) => { const [x, y] = ringPos(i, s); if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+      ctx.strokeStyle = 'rgba(255,255,255,' + a + ')'; ctx.lineWidth = 9; ctx.stroke();
+      for (const [i, s] of line) { const [x, y] = ringPos(i, s); ctx.fillStyle = 'rgba(255,255,255,' + a + ')'; ctx.beginPath(); ctx.arc(x, y, MR + 4, 0, TAU); ctx.fill(); }
+    }
+    ctx.restore();
+  }
+  L.sort((p, q) => p.key - q.key);
+  for (const d of L) drawMarble(d);
+  if (!G.cfg.demo) { // chevron sur les billes placées devant un passage : doré si la voie est libre, pâle sinon
+    G.rings.forEach((R, i) => R.forEach(m => {
+      const c = mod(Math.round(m.u), N[i]);
+      if (Math.abs(mod(m.u - c + N[i] / 2, N[i]) - N[i] / 2) > .2) return;
+      if (!CHANNELS.some(h => h.from === i && h.s === c) && !(G.cfg.traps && i === EXIT.ring && c === EXIT.s)) return;
+      const libre = !!way(i, m), a = slotA(i, m.u), [x, y] = ringPos(i, m.u), o = MR - 7;
+      ctx.save(); ctx.translate(x + Math.cos(a) * o, y + Math.sin(a) * o); ctx.rotate(a);
+      ctx.beginPath(); ctx.moveTo(-3, -6.5); ctx.lineTo(3.5, 0); ctx.lineTo(-3, 6.5); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.globalAlpha = libre ? 1 : .85;
+      ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 4.5; ctx.stroke(); ctx.strokeStyle = libre ? '#ffd000' : '#fff'; ctx.lineWidth = libre ? 3.2 : 2.4; ctx.stroke(); ctx.restore();
+    }));
+  }
+  if (G.cfg.traps) drawExit();
+  if (G.hint) {
+    const h = G.hint; let x, y;
+    if (h.type === 'launch') [x, y] = proj(0, 0, ZC); else [x, y] = ringPos(h.ring, h.s);
+    ctx.lineCap = 'round'; ctx.strokeStyle = '#23252b'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(x, y, MR + 4 + Math.sin(G.T * 5) * 2, 0, TAU); ctx.stroke();
+    let pts = [];
+    if (h.type === 'push') for (let j = 0; j <= 12; j++) { const [px, py] = ringPos(h.ring, h.s + h.d * Math.min(h.k, 4) * j / 12); pts.push([px, py]); }
+    if (h.type === 'launch') pts = [[x, y], (([px, py]) => [px, py])(ringPos(0, h.t))];
+    if (pts.length) {
+      ctx.lineWidth = 5; ctx.beginPath(); pts.forEach((p, k) => k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
+      const p = pts[pts.length - 1], q = pts[pts.length - 2], a = Math.atan2(p[1] - q[1], p[0] - q[0]);
+      ctx.beginPath(); ctx.moveTo(p[0] - 9 * Math.cos(a - .6), p[1] - 9 * Math.sin(a - .6)); ctx.lineTo(p[0], p[1]); ctx.lineTo(p[0] - 9 * Math.cos(a + .6), p[1] - 9 * Math.sin(a + .6)); ctx.stroke();
+    }
+  }
+  for (const d of G.dying) { const k = d.t / .5; drawMarble({m: d.m, x: d.x + (d.x - CX) * .2 * k, y: d.y + 26 * k, sc: 1 - k * .8, al: 1 - k}); }
+  for (const f of G.fx) {
+    if (f.k === 'p') { ctx.globalAlpha = 1 - f.t / f.life; ctx.fillStyle = f.hex; ctx.beginPath(); ctx.arc(f.x, f.y, f.s, 0, TAU); ctx.fill(); }
+    else { const k = f.t / .8; ctx.globalAlpha = 1 - k; ctx.strokeStyle = mix(f.hex, .5); ctx.lineWidth = 3 * (1 - k) + .5; ctx.beginPath(); ctx.arc(f.x, f.y, MR * (.8 + k), 0, TAU); ctx.stroke(); }
+  }
+  ctx.font = '600 17px Outfit, system-ui, sans-serif'; ctx.textAlign = 'center';
+  for (const t of G.texts) {
+    ctx.globalAlpha = clamp(1.8 - t.t, 0, 1); const y = t.y - smooth(t.t) * 16;
+    ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillText(t.s, t.x + 1, y + 1.5); ctx.fillStyle = '#fff1cf'; ctx.fillText(t.s, t.x, y);
+  }
+  ctx.globalAlpha = 1;
+}
+let last = performance.now();
+// le temps ne part qu'à la première bille touchée : on peut observer le plateau avant
+function afficherChrono() {
+  if (!G || G.cfg.demo) return;
+  const t = suivi.debut ? Math.floor(((G.over ? suivi.fin : pauseDepuis || Date.now()) - suivi.debut) / 1000) : 0;
+  const texte = 'Temps ' + Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'), e = $('chrono');
+  if (e.textContent !== texte) e.textContent = texte;
+}
+function frame(now) {
+  afficherChrono();
+  const dt = Math.min(1 / 30, (now - last) / 1000); last = now;
+  if (G) {
+    if (!G.paused) update(dt);
+    draw(dt);
+    let v = 0; if (!G.paused) for (const it of ptrs.values()) if (it.mode === 'slide') v = Math.abs(it.v);
+    glisse(v);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- qui joue : chaque prénom garde sa progression et ses parties ---------- */
+const PROPRIO = 'Invité', LES30 = LEVELS.slice();
+let joueur = PROPRIO, pauseDepuis = 0;
+const cleEtoiles = () => 'orbille7-etoiles-' + joueur;
+function choisirJoueur(nom) { // test commun : les mêmes plateaux pour tous les prénoms
+  joueur = nom; store.set('orbille-joueur', nom);
+  LEVELS.splice(0, LEVELS.length, ...TEST);
+  $('b-joueur').textContent = 'Joueur : ' + nom;
+}
+const prenoms = () => store.get('orbille-prenoms', []);
+function sheetJoueurs() {
+  openSheet('<h2>Qui joue ?</h2><p>Chacun garde ses étoiles et ses parties.</p><div class="actions">' +
+    prenoms().map((n, i) => '<button class="btn' + (n === joueur ? '' : ' sobre') + '" data-act="joueur" data-i="' + i + '">' + n + '</button>').join('') +
+    '<input id="prenom" maxlength="20" placeholder="Autre prénom" autocomplete="off"><button class="btn sobre petit" data-act="joueur-nouveau">Ajouter</button></div>', true);
+}
+function entrer(nom) {
+  home(); choisirJoueur(nom);
+  // le tuto seulement pour qui découvre : jamais vu, et aucune étoile gagnée ici
+  if (!store.get('orbille-tuto-' + nom, 0) && !Object.keys(store.get(cleEtoiles(), {})).length) tuto(0); else sheetLevels();
+} // home() d’abord : la partie en cours reste au joueur précédent
+function ajouterJoueur() {
+  const n = $('prenom').value.replace(/[<>"&]/g, '').trim().slice(0, 20);
+  if (!n) return;
+  if (!prenoms().includes(n)) store.set('orbille-prenoms', prenoms().concat(n));
+  entrer(n);
+}
+
+/* ---------- pause : deux touchers rapides hors des billes, ou le jeu quitte l’écran ---------- */
+function mettreEnPause() {
+  if (pauseDepuis || !G || G.cfg.demo || G.over || !$('ov').hidden) return;
+  for (const id of [...ptrs.keys()]) endTouch(id);
+  pauseDepuis = Date.now(); G.paused = true; $('pause').hidden = false;
+}
+function reprendre() {
+  if (!pauseDepuis) return;
+  if (suivi.debut) suivi.debut += Date.now() - pauseDepuis; // le temps de pause ne compte pas
+  pauseDepuis = 0; G.paused = false; $('pause').hidden = true;
+}
+let appui = null, toucher = null;
+addEventListener('pointerdown', e => { appui = {t: performance.now(), x: e.clientX, y: e.clientY}; }, true);
+addEventListener('pointerup', e => {
+  const t = performance.now();
+  // un toucher sur une bille ou un bouton reste un geste de jeu
+  if (!appui || ptrs.has(e.pointerId) || e.target.closest('button,input,[data-act]') || t - appui.t > 300 || Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 14) { toucher = null; return; }
+  if (toucher && t - toucher.t < 450 && Math.hypot(e.clientX - toucher.x, e.clientY - toucher.y) < 60) { toucher = null; pauseDepuis ? reprendre() : mettreEnPause(); }
+  else toucher = {t, x: e.clientX, y: e.clientY};
+}, true);
+document.addEventListener('visibilitychange', () => { if (document.hidden && suivi.debut) mettreEnPause(); });
+
+/* ---------- interface ---------- */
+const mem = {};
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : (mem[k] || d); } catch (e) { return mem[k] || d; } },
+  set(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const dot = c => c === 'any' ? '<i class="pt tous"></i>' : '<i class="pt" style="--c:' + (c === 'stone' || c === STONE ? STONE_H : COLS[c].h) + '"></i>';
+function updateHud() {
+  if (!G || G.cfg.demo) return;
+  $('goals').innerHTML = G.goals.map(g => {
+    const done = Math.min(g.done, g.n);
+    const lab = g.c === 'stone' ? 'Galets brisés' : (G.need === 4 ? 'Groupes de 4 billes' + (g.c === 'any' ? '' : ' ' + COLS[g.c].n) : 'Trios' + (g.c === 'any' ? '' : ' de billes ' + COLS[g.c].n)) + (g.ring === 2 ? ', grand anneau' : '');
+    // à trois objectifs, libellés courts : ils tiennent sur une ligne au lieu de passer sous le bandeau
+    const court = g.c === 'stone' ? 'Galets' : (g.c === 'any' ? (G.need === 4 ? 'Par 4' : 'Trios') : COLS[g.c].n[0].toUpperCase() + COLS[g.c].n.slice(1)) + (g.ring === 2 ? ' (grand)' : '');
+    return '<div class="but' + (done >= g.n ? ' fait' : '') + '">' + dot(g.c) + '<small>' + (G.goals.length > 2 ? court : lab) + '</small><b>' + done + ' / ' + g.n + '</b></div>';
+  }).join('');
+  $('debut').hidden = !ouverture();
+  $('b-undo').textContent = G.cfg.annulations == null ? 'Annuler le coup' : 'Annuler (' + Math.max(0, restantes()) + ')';
+  $('next').innerHTML = G.bag.slice(0, 3).map(dot).join('') + '<span id="bagn">' + (G.bag.length ? '+' + G.bag.length : 'vide') + '</span>';
+  $('lab-coups').textContent = G.cfg.coups ? 'Coups restants' : 'Coups';
+  $('coups').textContent = G.cfg.coups ? Math.max(0, G.cfg.coups - G.coups) : G.coups;
+  $('traps').textContent = G.traps >= 99 ? '∞' : G.traps;
+  $('hint').textContent = G.msgT > 0 ? G.msg : G.cfg.tip;
+}
+function setScreen(game) {
+  $('top-home').hidden = $('bot-home').hidden = game;
+  $('top-game').hidden = $('bot-game').hidden = !game;
+}
+function closeSheet() { $('ov').hidden = true; if (G) G.paused = false; }
+function openSheet(html, middle) { $('sheet').innerHTML = html; $('ov').className = 'voile' + (middle ? ' milieu' : ''); $('ov').hidden = false; if (G) G.paused = true; }
+/* ---------- carnet des parties, pour le back-office ---------- */
+let suivi = {debut: 0, annulations: 0, indices: 0, note: true};
+function noter(gagne) {
+  if (suivi.note || !suivi.debut || !G || G.cfg.demo) return; suivi.note = true;
+  const e = {joueur, niveau: 0, nom: G.cfg.name, gagne: gagne ? 1 : 0, coups: G.coups, secondes: Math.round((Date.now() - suivi.debut) / 1000),
+    annulations: suivi.annulations, indices: suivi.indices, appareil: /Mobi|iPhone|Android/.test(navigator.userAgent) ? 'téléphone' : 'PC', date: new Date().toISOString(),
+    abandon: G.over ? 0 : 1, depart: G.cfg.plateau || '', gestes: (suivi.gestes || []).join(' ')};
+  store.set('orbille-journal', store.get('orbille-journal', []).concat(e).slice(-400)); // gardé sur l’appareil, pour « Mon bilan »
+  if (location.protocol === 'http:') fetch('essai', {method: 'POST', body: JSON.stringify(e)}).catch(() => {}); // seulement avec le lanceur du PC
+}
+function home() { noter(false); levelIdx = -1; newGame({demo: true, colors: 5}); setScreen(false); closeSheet(); }
+function start(cfg, idx) {
+  noter(false); suivi = {debut: 0, annulations: 0, indices: 0, note: false};
+  curCfg = cfg; levelIdx = idx; newGame(cfg); setScreen(true); closeSheet();
+  $('lv-name').textContent = cfg.name; $('lv-sub').textContent = idx < 0 ? 'Réglages libres' : 'Niveau ' + (idx + 1) + ' sur ' + LEVELS.length;
+  suivi.gestes = []; suivi.vu = enTexte();
+  updateHud(); intro();
+}
+function intro() { // le but, dit en toutes lettres avant de jouer
+  const quatre = G.need === 4, g3 = quatre ? 'groupe de 4 billes' : 'trio';
+  const buts = G.goals.map(g => '<li><b>' + (g.c === 'stone' ? 'Briser ' + g.n + (g.n > 1 ? ' galets' : ' galet') : 'Réussir ' + g.n + ' ' + (quatre ? (g.n > 1 ? 'groupes' : 'groupe') + ' de 4 billes' + (g.c === 'any' ? '' : ' ' + COLS[g.c].n) : (g.n > 1 ? 'trios' : 'trio') + (g.c === 'any' ? '' : ' de billes ' + COLS[g.c].n)) + (g.ring === 2 ? ' sur le grand anneau' : '')) + '</b></li>').join('');
+  openSheet('<h2>Ton but</h2><ul class="regles">' + buts + '</ul><p><b>Pour commencer, touche la bille de ton choix : elle est évacuée.</b></p><p>Un ' + g3 + ', ce sont ' + G.need + ' billes de la même couleur côte à côte sur un même anneau. Elles disparaissent.</p>' +
+    '<p>Un chevron marque les billes placées devant un passage. S’il est <b>doré</b>, la place est libre : touche la bille, elle descend ou sort. S’il est pâle, la place est occupée. Toutes les billes se poussent le long de leur anneau. Bloqué ? Touche « Indice ».</p>' + (G.cfg.annulations != null ? '<p><b>Attention : ' + G.cfg.coups + ' coups et seulement ' + G.cfg.annulations + ' annulations.</b></p>' : '') + '<div class="actions"><button class="btn" data-act="close">Jouer</button></div>', true);
+}
+const stars = n => '★'.repeat(n) + '<s>' + '★'.repeat(3 - n) + '</s>';
+function finish(won) {
+  if (!G || G.cfg.demo) return;
+  noter(won);
+  const nextBtn = levelIdx >= 0 && levelIdx + 1 < LEVELS.length;
+  if (won) {
+    let n = 3;
+    if (G.cfg.coups) { const left = 1 - G.coups / G.cfg.coups; n = left >= .45 ? 3 : left >= .2 ? 2 : 1; }
+    if (levelIdx >= 0) { const s = store.get(cleEtoiles(), {}); s[levelIdx] = Math.max(s[levelIdx] || 0, n); store.set(cleEtoiles(), s); }
+    openSheet('<h2>Plateau réussi</h2><div class="etoiles">' + stars(n) + '</div><p>' + G.coups + ' coups joués.</p><div class="actions">' +
+      (nextBtn ? '<button class="btn" data-act="next">Niveau suivant</button>' : '') + '<div class="duo"><button class="btn sobre petit" data-act="retry">Rejouer</button><button class="btn sobre petit" data-act="home">Accueil</button></div></div>', true);
+  } else {
+    openSheet('<h2>Plus de coups</h2><p>' + (restantes() > 0 ? 'Tu peux annuler les derniers coups et chercher un meilleur chemin.' : 'Plus d’annulation : recommence le plateau.') + '</p><div class="actions">' + (restantes() > 0 ? '<button class="btn" data-act="back">Annuler le dernier coup</button>' : '') + '<div class="duo"><button class="btn sobre petit" data-act="retry">Recommencer</button><button class="btn sobre petit" data-act="home">Accueil</button></div></div>', true);
+  }
+}
+function sheetLevels() {
+  const s = store.get(cleEtoiles(), {});
+  let debut = 0;
+  openSheet('<h2>Parcours</h2><p>Chaque niveau est toujours le même plateau, et il a une solution.</p>' + CHAPITRES_TEST.map(([c, n]) => { const d = debut; debut += n; return '<h3>' + c + '</h3><div class="grille">' +
+    LEVELS.slice(d, d + n).map((L, j) => '<button class="niv" data-act="level" data-i="' + (d + j) + '"><b>' + (d + j + 1) + '</b><em>' + stars(s[d + j] || 0) + '</em></button>').join('') +
+    '</div>'; }).join('') + '<div class="actions"><button class="btn sobre petit" data-act="close">Fermer</button></div>');
+}
+const LAB = [
+  {k: 'colors', l: 'Couleurs', v: [3, 4, 5, 6, 7]},
+  {k: 'need', l: 'Billes à réunir sur un anneau', v: [3, 4]},
+  {k: 'stones', l: 'Galets', v: [0, 3, 6]},
+  {k: 'pegs', l: 'Chevilles de laiton', v: [0, 1, 2]},
+  {k: 'bag', l: 'Billes en réserve', v: [6, 12, 18, 24, 36, 48]},
+  {k: 'coups', l: 'Coups autorisés', v: [0, 20, 30, 40, 60, 90], f: v => v || 'libre'},
+  {k: 'timer', l: 'Sablier', v: [0, 6, 9, 12, 20], f: v => v ? v + ' s' : 'sans'},
+  {k: 'traps', l: 'Sorties au départ', v: [3, 6, 10, 15, 99], f: v => v >= 99 ? '∞' : v},
+  {k: 'goal', l: 'Trios à réussir', v: [3, 6, 9, 12]}
+];
+const labCfg = () => Object.assign({colors: 3, need: 3, stones: 0, pegs: 0, bag: 18, coups: 0, timer: 0, traps: 10, goal: 6}, store.get('orbille3-labo', {}));
+const PEGPOS = [[1, 5], [2, 15]];
+function sheetLab() {
+  const c = labCfg();
+  openSheet('<h2>Laboratoire</h2><p>Compose ta difficulté et essaie-la.</p>' + LAB.map(r =>
+    '<div class="reglage"><span>' + r.l + '</span><button class="pas" data-act="lab-" data-k="' + r.k + '" aria-label="Diminuer : ' + r.l + '">−</button><output>' + (r.f ? r.f(c[r.k]) : c[r.k]) + '</output><button class="pas" data-act="lab+" data-k="' + r.k + '" aria-label="Augmenter : ' + r.l + '">+</button></div>').join('') +
+    '<div class="actions"><button class="btn" data-act="lab-go">Jouer ce plateau</button><button class="btn sobre petit" data-act="close">Fermer</button></div>');
+}
+function labStep(k, d) {
+  const c = labCfg(), r = LAB.find(x => x.k === k), i = r.v.indexOf(c[k]);
+  c[k] = r.v[clamp(i + d, 0, r.v.length - 1)]; store.set('orbille3-labo', c);
+  const top = $('sheet').scrollTop; sheetLab(); $('sheet').scrollTop = top;
+}
+function labStart() {
+  const c = labCfg();
+  start({name: 'Laboratoire', colors: c.colors, need: c.need, stones: c.stones, pegs: PEGPOS.slice(0, c.pegs), bag: c.bag, coups: c.coups, timer: c.timer, traps: c.traps,
+    goals: [{c: 'any', n: c.goal}], tip: 'Réglages libres : ' + c.colors + ' couleurs, ' + c.need + ' à réunir.'}, -1);
+}
+/* ---------- tuto du premier lancement, une idée par écran ---------- */
+const billes = (...c) => '<div class="dessin">' + c.map(x => x === null ? '<i class="trou"></i>' : x === '>' ? '<span>➜</span>' : dot(x)).join('') + '</div>';
+const TUTO = () => [
+  ['Le but', billes(0, 0, 0), 'Mets <b>3 billes de la même couleur côte à côte</b> sur un même anneau : elles disparaissent. En haut de l’écran, tu vois combien il en faut.'],
+  ['Pour commencer', billes(1, null, 0), 'Le plateau est plein. <b>Touche la bille de ton choix</b> : elle s’en va et laisse un trou.'],
+  ['Pousser', billes(2, '>', null), '<b>Fais glisser une bille</b> le long de son anneau, elle pousse les autres. Mal placée ? Reprends-la aussitôt : cela ne compte qu’un coup.'],
+  ['Les passages', '<div class="dessin chevron">' + dot(2) + '<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="#ffd34d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></div>', 'Un <b>chevron doré</b> montre une place libre : touche la bille, elle change d’anneau ou sort. La bille arrivée au centre se glisse vers une rigole.'],
+  ['À savoir', '<div class="dessin chevron">❚❚</div>', 'Les coups sont comptés. « Indice » et « Annuler » t’aident. Le temps part à ta première bille. <b>Deux touchers à côté des billes</b> : pause.']
+];
+function tuto(k) {
+  const t = TUTO()[k], fin = k === TUTO().length - 1;
+  openSheet('<h2>' + t[0] + '</h2>' + t[1] + '<p>' + t[2] + '</p><p class="tuto-n">' + (k + 1) + ' / ' + TUTO().length + '</p><div class="actions"><button class="btn" data-act="tuto" data-i="' + (k + 1) + '">' + (fin ? 'Jouer' : 'Suivant') + '</button>' + (fin ? '' : '<button class="btn sobre petit" data-act="tuto" data-i="99">Passer</button>') + '</div>', true);
+}
+function suiteTuto(k) {
+  if (k < TUTO().length) return tuto(k);
+  store.set('orbille-tuto-' + joueur, 1); sheetLevels();
+}
+
+/* ---------- bilan à envoyer : sert quand la partie n’est pas jouée depuis le PC ---------- */
+function sheetBilan() {
+  const etoiles = Object.entries(store.get(cleEtoiles(), {})).map(([i, n]) => (+i + 1) + ':' + n).join(' ');
+  const parties = store.get('orbille-journal', []).filter(e => e.joueur === joueur).map(e => JSON.stringify(e)); // tout, gestes compris
+  openSheet('<h2>Mon bilan</h2><p>Copie ce texte et envoie-le.</p><textarea id="bilan" readonly rows="10"></textarea><div class="actions"><button class="btn" data-act="copier">Copier</button><button class="btn sobre petit" data-act="close">Fermer</button></div>', true);
+  $('bilan').value = 'BILAN ORBILLE 2 - ' + joueur + '\nÉtoiles (niveau:étoiles) : ' + (etoiles || 'aucune') + '\n' + parties.join('\n');
+}
+function copierBilan(b) {
+  const t = $('bilan'); t.focus(); t.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (x) {}
+  b.textContent = ok ? 'Copié' : 'Appuie longtemps sur le texte pour le copier';
+}
+
+function sheetRules() {
+  openSheet('<h2>Comment jouer</h2><ul class="regles">' +
+    '<li><b>Le but</b>Réunir côte à côte, sur un même anneau, trois billes de la même couleur.</li>' +
+    '<li><b>Pour commencer</b>Le plateau est plein : touche la bille de ton choix pour l’évacuer.</li>' +
+    '<li><b>Sortir et descendre</b>Un chevron marque les billes placées devant un passage. S’il est doré, touche la bille : elle descend d’un étage, ou quitte le plateau par la sortie du bas. S’il est pâle, la place est occupée.</li>' +
+    '<li><b>Pousser</b>Fais glisser une bille le long de son anneau. Elle pousse celles qui sont devant elle et laisse les autres en place : c’est ainsi qu’on referme un trou.</li>' +
+    '<li><b>La réserve</b>La bille tombée au centre attend. Glisse-la vers une rigole quand un cran est libre.</li>' +
+    '<li><b>Sorties</b>Elles sont comptées, et chaque trio t’en rend une.</li>' +
+    '<li><b>Indice et annulation</b>L’indice montre un coup utile. Les derniers coups peuvent être repris (3 fois seulement sur les niveaux durs).</li>' +
+    '<li><b>Pause</b>Touche deux fois l’écran, à côté des billes et des boutons. Le temps s’arrête.</li>' +
+    '</ul><div class="actions"><button class="btn" data-act="close">Compris</button></div>');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return; audioInit();
+  const a = b.dataset.act;
+  if (a === 'levels') sheetLevels(); else if (a === 'rules') sheetRules(); else if (a === 'lab') sheetLab();
+  else if (a === 'lab-') labStep(b.dataset.k, -1); else if (a === 'lab+') labStep(b.dataset.k, 1); else if (a === 'lab-go') labStart();
+  else if (a === 'joueurs') sheetJoueurs(); else if (a === 'joueur') entrer(prenoms()[+b.dataset.i]); else if (a === 'joueur-nouveau') ajouterJoueur(); else if (a === 'tuto') suiteTuto(+b.dataset.i); else if (a === 'bilan') sheetBilan(); else if (a === 'copier') copierBilan(b);
+  else if (a === 'level') start(LEVELS[+b.dataset.i], +b.dataset.i); else if (a === 'next') start(LEVELS[levelIdx + 1], levelIdx + 1);
+  else if (a === 'retry') start(curCfg, levelIdx); else if (a === 'back') { closeSheet(); G.over = false; undo(); }
+  else if (a === 'plein') pleinEcran(); else if (a === 'undo') undo(); else if (a === 'hint') askHint(); else if (a === 'home') home(); else if (a === 'close') closeSheet();
+});
+$('ov').addEventListener('click', e => { if (e.target === $('ov') && !(G && G.over)) closeSheet(); });
+$('b-back').addEventListener('click', home);
+$('b-reprendre').addEventListener('click', reprendre);
+$('b-re').addEventListener('click', () => start(curCfg, levelIdx));
+$('b-snd').addEventListener('click', () => { AU.on = !AU.on; $('b-snd').classList.toggle('coupe', !AU.on); if (AU.on) audioInit(); });
+
+window.orbilleEssai = {avance: n => { for (let i = 0; i < n; i++) { if (G && !G.paused) update(1 / 60); draw(1 / 60); } }, etat: () => G, niveau: i => start(LES30[i], i), jouer: c => start(c, -1), sons: r => lecteur.regler(r), grille: grid, fermer: closeSheet, indice: () => { askHint(); return G.hint; }, envoyer: send};
+
+choisirJoueur(store.get('orbille-joueur', PROPRIO));
+home();
+sheetJoueurs();
+{ // adresse directe : …/?niveau=8 ouvre le niveau 8
+  const k = +new URLSearchParams(location.search).get('niveau') - 1;
+  if (LEVELS[k]) start(LEVELS[k], k);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
