@@ -1719,7 +1719,9 @@ const dateDite = cle => cle.slice(8) + '/' + cle.slice(5, 7);
 function noterDefi(champs) { const d = defis(joueur); d[defiEnCours.cle] = Object.assign(d[defiEnCours.cle] || {}, champs); store.set('fruby-defi-' + joueur, d); }
 function sheetDefi() {
   const cle = cleJour(), cfg = plateauDuJour(cle), f = defis(joueur)[cle] || {};
-  openSheet('<h2>Défi du ' + dateDite(cle) + '</h2>' + (window.DEFI_IMAGE && !f.banane ? '<img class="defi-illu" alt="" src="' + window.DEFI_IMAGE + '">' : '<div class="banane' + (f.banane ? '' : ' pale') + '">🍌</div>') +
+  if (f.banane) return openSheet('<h2>Défi du ' + dateDite(cle) + '</h2><div class="banane">🍌</div><p class="bref">' + (f.temps != null ? 'Ce défi a déjà été réussi en <b>' + duree(f.temps) + '</b>.' : 'Ce défi a déjà été réussi.') +
+    '<br>Reviens demain pour le prochain défi.</p><p class="bref">Tes bananes d’or : <b>' + bananes(joueur) + '</b></p><div class="actions"><button class="btn" data-act="close">Fermer</button></div>', true);
+  openSheet('<h2>Défi du ' + dateDite(cle) + '</h2>' + (window.DEFI_IMAGE ? '<img class="defi-illu" alt="" src="' + window.DEFI_IMAGE + '">' : '<div class="banane pale">🍌</div>') +
     '<p class="bref">Réussis <b>' + enBref(cfg.goals) + '</b> en ' + cfg.coups + ' coups.<br>' + cfg.annulations + ' annulations.</p>' +
     '<p class="bref">' + (f.temps != null ? 'Ton temps du jour : <b>' + duree(f.temps) + '</b>' : f.essaye ? 'Premier essai passé : pas de temps aujourd’hui. La banane reste à prendre.' : 'Seul ton <b>premier essai</b> compte pour le temps. Le chrono part à ton premier fruit.') + '</p>' +
     '<p class="bref">Tes bananes d’or : <b>' + bananes(joueur) + '</b></p>' +
@@ -1732,6 +1734,7 @@ function annonceDefi() {
   if (!nouveau && !(defis(joueur)[cleJour()] || {}).banane) sheetDefi();
 }
 function jouerDefi() {
+  if ((defis(joueur)[cleJour()] || {}).banane) return;
   defiEnCours = {cle: cleJour(), premier: false};
   start({...plateauDuJour(defiEnCours.cle), name: 'Défi du jour'}, -3);
 }
@@ -1740,7 +1743,7 @@ function finDefi() {
   noterDefi(defiEnCours.premier ? {banane: true, temps: sec} : {banane: true});
   const f = defis(joueur)[defiEnCours.cle];
   openSheet('<h2>Défi réussi !</h2><div class="banane">🍌</div><p class="bref">' + (defiEnCours.premier ? 'Ton temps : <b>' + duree(sec) + '</b>' : f.temps != null ? 'Ton temps reste celui du premier essai : <b>' + duree(f.temps) + '</b>' : 'Pas de temps : ce n’était pas ton premier essai.') +
-    '<br>Tes bananes d’or : <b>' + bananes(joueur) + '</b></p><div class="actions"><button class="btn" data-act="home">Accueil</button><button class="btn sobre petit" data-act="retry">Rejouer</button></div>', true);
+    '<br>Tes bananes d’or : <b>' + bananes(joueur) + '</b></p><div class="actions"><button class="btn" data-act="home">Accueil</button></div>', true);
 }
 function sheetModes() {
   openSheet('<h2>Choisis ton niveau</h2>' + Object.entries(NIVEAUX_JEU).map(([m, v]) => '<button class="mode' + (m === modeChoisi() ? ' choisi' : '') + '" data-act="mode" data-m="' + m + '">' + medaille(m) +
@@ -2013,6 +2016,10 @@ if (!store.get('fruby-raz-1', 0)) {
 if (!store.get('fruby-raz-2', 0)) {
   for (const n of new Set(prenoms().concat(store.get('orbille-joueur', PROPRIO), 'Invité'))) { const d = defis(n); delete d['2026-12-28']; store.set('fruby-defi-' + n, d); }
   store.set('fruby-raz-2', 1);
+}
+if (!store.get('fruby-raz-3', 0)) { // nouvelle remise à zéro demandée pour le défi du 28/12
+  for (const n of new Set(prenoms().concat(store.get('orbille-joueur', PROPRIO), 'Invité'))) { const d = defis(n); delete d['2026-12-28']; store.set('fruby-defi-' + n, d); }
+  store.set('fruby-raz-3', 1);
 }
 choisirJoueur(store.get('orbille-joueur', PROPRIO));
 home();
