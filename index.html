@@ -1149,6 +1149,7 @@ document.addEventListener('visibilitychange', () => MUSIQUE.regler());
 // les choix faits dans le back-office (lanceur du PC seulement)
 function reglerSons(r) { lecteur.regler(r); Object.assign(VOL, r && r.volumes); lecteur.general(VOL.effets / 100); MUSIQUE.doser(); }
 lecteur.general(VOL.effets / 100);
+if (window.FRUBY_SONS) lecteur.regler(window.FRUBY_SONS); // sons choisis au back-office, partis avec la mise en ligne
 if (location.protocol === 'http:') fetch('sons.json', {cache: 'no-store'}).then(r => r.ok && r.json()).then(r => r && reglerSons(r)).catch(() => {});
 
 /* ---------- partie ---------- */
