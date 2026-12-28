@@ -220,9 +220,15 @@ body.mini .bas .btn[data-act=musique]::before{width:48px;height:48px;font-size:2
 .banane{font-size:64px;line-height:1.1;text-align:center;filter:drop-shadow(0 0 14px #ffc33a)}.banane.pale{filter:grayscale(1) brightness(.8);opacity:.6}
 #b-defi{flex:none;width:86px;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;padding:0;cursor:pointer;color:#fff;font:700 13px var(--titre);white-space:nowrap;text-shadow:0 1px 2px #000,0 0 6px #000}
 #b-defi i{display:flex;align-items:center;justify-content:center;width:64px;height:64px;box-sizing:border-box;border-radius:50%;font-style:normal;font-size:32px;text-shadow:none;background:linear-gradient(180deg,#c24dff,#5c0aa8);border:4px solid #ffc33a;box-shadow:0 5px 12px rgba(0,0,0,.45)}
-#b-defi.bouge i{animation:vibre 2.6s ease-in-out infinite}
-@keyframes vibre{0%,62%,100%{transform:none}66%{transform:rotate(-14deg) scale(1.12)}71%{transform:rotate(12deg) scale(1.12)}76%{transform:rotate(-9deg) scale(1.08)}81%{transform:rotate(7deg)}86%{transform:rotate(-3deg)}}
-@media (prefers-reduced-motion:reduce){#b-defi.bouge i{animation:none}}
+#b-defi{position:relative;isolation:isolate}
+#b-defi.bouge i{animation:vibre 1.6s ease-in-out infinite}
+#b-defi.bouge::before{content:"";position:absolute;z-index:-1;top:0;left:50%;width:64px;height:64px;margin-left:-32px;border-radius:50%;background:rgba(255,214,60,.55);animation:halo 1.6s ease-out infinite}
+#b-defi.fait i,#b-defi.fait span{filter:grayscale(1) brightness(.75);opacity:.75}
+#bot-home .btn[data-act=go]{animation:respire 2.2s ease-in-out infinite}
+@keyframes vibre{0%,45%,100%{transform:none}50%{transform:rotate(-20deg) scale(1.22)}57%{transform:rotate(18deg) scale(1.22)}64%{transform:rotate(-15deg) scale(1.18)}71%{transform:rotate(12deg) scale(1.14)}78%{transform:rotate(-7deg) scale(1.08)}85%{transform:rotate(3deg)}}
+@keyframes halo{0%{box-shadow:0 0 0 0 rgba(255,214,60,.95);transform:scale(1)}100%{box-shadow:0 0 0 18px rgba(255,214,60,0);transform:scale(1.12)}}
+@keyframes respire{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@media (prefers-reduced-motion:reduce){#b-defi i,#b-defi::before,#bot-home .btn[data-act=go]{animation:none!important}}
 .defi-illu{display:block;width:100%;border-radius:14px;margin:4px 0}
 .regles .ico-sortie{display:flex;width:64px;height:64px}.regles .mini-res{display:table}
 </style>
@@ -849,7 +855,7 @@ const MR = 20.5, GW = 21.5, BR = 194, ZOOM = 434 / 402;
 const RR = [57, 111, 165];            // rayons des gorges
 const RZ = [0, 0, 0], ZC = 0;
 /* tour de sable : plus on monte vers le centre, plus le sable est clair */
-const ETAGE = ['#ffffff', '#f1f1f6', '#e3e3ec'], GORGE = ['#dcdce6', '#ccccd9', '#bcbccd'], BORD = '#e2a83a', SORTIE = '#ffcf3a';
+const ETAGE = ['#fbf9ff', '#f2ecfd', '#e9e0fb'], GORGE = ['#e3d8f8', '#d8caf4', '#cdbcf0'], BORD = '#e2a83a', SORTIE = '#ffcf3a';
 const COLS = [
   {n: 'rouges', h: '#d63a2f'}, {n: 'bleues', h: '#2f6fe6'}, {n: 'vertes', h: '#1fa65a'}, {n: 'jaunes', h: '#f5c814'},
   {n: 'violettes', h: '#9254de'}, {n: 'blanches', h: '#fbfaf7'}, {n: 'turquoise', h: '#17b3c4'}
@@ -971,14 +977,14 @@ function buildBoard(pegs, hasTrap) {
     g.restore();
     for (let s = 0; s < N[i]; s++) { // un léger creux marque chaque cran
       const [x, y] = ringPos(i, s);
-      g.fillStyle = 'rgba(90,85,130,.13)'; g.beginPath(); g.arc(x, y, 9, 0, TAU); g.fill();
+      g.fillStyle = 'rgba(100,65,170,.13)'; g.beginPath(); g.arc(x, y, 9, 0, TAU); g.fill();
     }
   };
   disc(BR, BORD, 18, 9);
   disc(BR - 3, ETAGE[2]); groove(2);
   disc(RR[2] - GW, ETAGE[1], 13, 6); groove(1);
   disc(RR[1] - GW, ETAGE[0], 13, 6); groove(0);
-  disc(RR[0] - GW, '#ffffff', 9, 4);
+  disc(RR[0] - GW, '#fdfcff', 9, 4);
   disc(22, GORGE[0]);
   g.save(); g.beginPath(); g.arc(CX, CY, 22, 0, TAU); g.clip(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 7 * RS; g.shadowOffsetY = 4 * RS;
   g.lineWidth = 10; g.strokeStyle = '#000'; g.beginPath(); g.arc(CX, CY, 27, 0, TAU); g.stroke(); g.restore();
@@ -987,12 +993,11 @@ function buildBoard(pegs, hasTrap) {
     g.save(); g.translate(CX, CY); g.rotate(a);
     const lg = g.createLinearGradient(r0, 0, r1, 0); lg.addColorStop(0, c0); lg.addColorStop(1, c1);
     g.fillStyle = lg; g.fillRect(r0, -17, r1 - r0, 34);
-    g.strokeStyle = 'rgba(70,60,110,.55)'; g.lineWidth = 2; g.beginPath();
+    g.strokeStyle = 'rgba(80,45,150,.55)'; g.lineWidth = 2; g.beginPath();
     g.moveTo(r0 + 3, -17); g.lineTo(r1 - 3, -17); g.moveTo(r0 + 3, 17); g.lineTo(r1 - 3, 17); g.stroke();
-    if (c1 !== SORTIE) { // petite flèche : le sens dans lequel on tombe
-      const m = (r0 + r1) / 2; g.beginPath();
-      g.moveTo(m - 7, -3.5); g.lineTo(m, -3.5); g.lineTo(m, -8.5); g.lineTo(m + 8, 0); g.lineTo(m, 8.5); g.lineTo(m, 3.5); g.lineTo(m - 7, 3.5); g.closePath();
-      g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = 'rgba(45,18,90,.85)'; g.stroke(); g.fillStyle = '#fff'; g.fill();
+    if (c1 !== SORTIE) { // une pointe seule, au milieu du passage : le sens dans lequel on tombe
+      const m = (r0 + r1) / 2; g.beginPath(); g.moveTo(m - 5.5, -9); g.lineTo(m + 5.5, 0); g.lineTo(m - 5.5, 9); g.closePath();
+      g.lineJoin = 'round'; g.lineWidth = 2.5; g.strokeStyle = g.fillStyle = '#6d24c9'; g.stroke(); g.fill();
     }
     g.restore();
   };
@@ -1505,6 +1510,7 @@ function drawExit() {
   ctx.shadowColor = 'transparent'; ctx.fillStyle = '#2a1600'; ctx.font = '700 13px Outfit, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText('SORTIE', x, y + .5); ctx.restore();
 }
+const CALME = matchMedia('(prefers-reduced-motion: reduce)');
 function draw(dt) {
   ctx.setTransform(RS, 0, 0, RS, 0, 0); ctx.clearRect(0, 0, CW, CH);
   ctx.drawImage(G.board, 0, 0, CW, CH);
@@ -1515,7 +1521,12 @@ function draw(dt) {
   }
   const L = [];
   const add = (m, x, y, extra) => L.push({m, x, y, sc: 1, al: 1, key: y, ...extra});
-  G.rings.forEach((R, i) => R.forEach(m => { const [x, y] = ringPos(i, m.u); add(m, x, y); }));
+  const tour = i => { // accueil seulement : montre que ça tourne, chaque cercle à son tour
+    if (!G.cfg.demo || CALME.matches) return 0;
+    const t = Math.max(0, G.T - .8 - i * .5) / 1.5, n = Math.floor(t);
+    return (i % 2 ? -1 : 1) * (n + smooth(Math.min(1, (t - n) * 2)));
+  };
+  G.rings.forEach((R, i) => R.forEach(m => { const [x, y] = ringPos(i, m.u + tour(i)); add(m, x, y); }));
   for (const m of G.trans) { const [x, y] = transPos(m); add(m, x, y, {key: y + 8}); }
   if (G.center) {
     const m = G.center, [x, y] = proj(m.ox, m.oy, ZC);
@@ -1640,7 +1651,8 @@ const medaille = m => IMG_NIVEAUX[m] ? '<i class="medaille img" style="backgroun
 function majAccueil() {
   const m = modeChoisi(); $('b-niveau').innerHTML = medaille(m) + '<span>' + NIVEAUX_JEU[m].nom + '</span>';
   $('b-joueur').textContent = 'Mon profil';
-  $('b-defi').classList.toggle('bouge', !(defis(joueur)[cleJour()] || {}).banane); // il vibre tant que la banane du jour reste à prendre
+  const gagne = !!(defis(joueur)[cleJour()] || {}).banane; // il appelle tant que la banane du jour reste à prendre, puis se grise
+  $('b-defi').classList.toggle('bouge', !gagne); $('b-defi').classList.toggle('fait', gagne);
 }
 const somme = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
 const etoilesModes = nom => store.get('fruby-etoiles-' + nom, {});
@@ -1902,7 +1914,7 @@ const TUTO = () => [
   ['Le but', billes(0, 0, 0), 'Mets <b>3 fruits identiques côte à côte</b> sur un même cercle : ils disparaissent. En haut de l’écran, tu vois combien il en faut.'],
   ['Pour commencer', billes(1, null, 0), 'Le plateau est plein. <b>Touche le fruit de ton choix</b> : il s’en va et laisse un trou.'],
   ['Pousser', pousser(), '<b>Fais glisser un fruit</b> le long de son cercle : il pousse les autres. Mal placé ? Reprends-le aussitôt : cela ne compte qu’un coup.'],
-  ['Les passages', passage, 'Les <b>flèches blanches</b> montrent les passages. Un <b>chevron doré</b> sur un fruit : touche-le, il change de cercle ou sort. Le fruit arrivé au centre se glisse vers un passage.'],
+  ['Les passages', passage, 'Les <b>pointes violettes</b> montrent les passages. Un <b>chevron doré</b> sur un fruit : touche-le, il change de cercle ou sort. Le fruit arrivé au centre se glisse vers un passage.'],
   ['À savoir', '<div class="dessin chevron">❚❚</div>', 'Les coups sont comptés. « Indice » et « Annuler » t’aident. Le temps part à ton premier fruit. Pause : <b>touche deux fois à côté du disque</b>, sur le fond violet, jamais dessus.']
 ];
 const ico = (nom, secours) => '<span class="ico ico-' + nom + '">' + secours + '</span>';
@@ -1951,7 +1963,7 @@ function sheetRules() {
     li('Le but', 'Réunir côte à côte, sur un même cercle, trois fruits identiques.', billes(0, 0, 0)) +
     li('Pour commencer', 'Le plateau est plein : touche le fruit de ton choix, il s’en va et laisse un trou.', billes(3, null, 1)) +
     li('Pousser', 'Pose le doigt sur un fruit et fais-le glisser le long de son cercle, comme une perle sur un fil. S’il en rencontre un autre, il le pousse devant lui.', pousser()) +
-    li('Les passages', 'Les flèches blanches montrent les ouvertures entre les cercles. Quand un fruit devant un passage porte un chevron doré, la place est libre de l’autre côté.', passage()) +
+    li('Les passages', 'Les pointes violettes montrent les ouvertures entre les cercles. Quand un fruit devant un passage porte un chevron doré, la place est libre de l’autre côté.', passage()) +
     li('La sortie', 'En bas du grand cercle. Amène un fruit devant et touche-le : il quitte le plateau.', ico('sortie', '⬇')) +
     li('La réserve', 'La case en haut à droite montre les fruits qui attendent. Glisse celui du centre vers un passage quand une place est libre.', '<div class="mini-res"><small>Réserve</small>' + billes(0, 2, 3) + '</div>') +
     li('Les étoiles', 'Plus tu fais le plateau en peu de coups, plus tu en gagnes.', '<div class="mini-etoiles"><p>' + stars(3) + ' jusqu’à 10 coups de plus que le mieux</p><p>' + stars(2) + ' jusqu’à 20 de plus</p><p>' + stars(1) + ' au-delà</p></div>') +
