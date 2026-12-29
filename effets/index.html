@@ -1635,7 +1635,7 @@ function frame(now) {
 }
 
 /* ---------- qui joue : chaque prénom garde sa progression et ses parties ---------- */
-const PROPRIO = 'Invité', LES30 = LEVELS.slice();
+const PROPRIO = 'JR', LES30 = LEVELS.slice();
 let joueur = PROPRIO, pauseDepuis = 0;
 const cleEtoiles = () => 'orbille7-etoiles-' + joueur;
 function choisirJoueur(nom) { // test commun : les mêmes plateaux pour tous les prénoms
@@ -1643,7 +1643,7 @@ function choisirJoueur(nom) { // test commun : les mêmes plateaux pour tous les
   LEVELS.splice(0, LEVELS.length, ...TEST);
   $('b-joueur').textContent = 'Mon profil';
 }
-const prenoms = () => store.get('orbille-prenoms', []);
+const prenoms = () => store.get('orbille-prenoms', [PROPRIO, 'Alexandra', 'Wyatt']);
 const NIVEAUX_JEU = {
   tranquille: {nom: 'Tranquille', fruit: 0, nb: 1, desc: '3 fruits. Coups illimités, annulation libre.'},
   malin: {nom: 'Malin', fruit: 2, nb: 2, desc: '4 fruits. Coups comptés, mais larges.'},
@@ -2044,6 +2044,13 @@ if (!store.get('fruby-raz-3', 0)) { // nouvelle remise à zéro demandée pour l
 if (!store.get('fruby-raz-4', 0)) { // encore une remise à zéro du défi du 28/12, à sa demande
   for (const n of new Set(prenoms().concat(store.get('orbille-joueur', PROPRIO), 'Invité'))) { const d = defis(n); delete d['2026-12-28']; store.set('fruby-defi-' + n, d); }
   store.set('fruby-raz-4', 1);
+}
+if (!store.get('fruby-raz-5', 0)) { // 29/12/2026, à sa demande : trois joueurs d'office, toutes les parties à zéro
+  const perso = ['orbille7-etoiles-', 'fruby-etoiles-', 'fruby-faits-', 'fruby-defi-', 'fruby-mode-', 'fruby-id-', 'orbille-tuto-'];
+  try { for (const k of Object.keys(localStorage)) if (k === 'orbille-journal' || perso.some(p => k.startsWith(p))) localStorage.removeItem(k); } catch (e) {}
+  store.set('orbille-prenoms', [PROPRIO, 'Alexandra', 'Wyatt']);
+  store.set('orbille-joueur', PROPRIO);
+  store.set('fruby-raz-5', 1);
 }
 /* plateau blanc, murs violets aux bouts ronds (remplace le dessin précédent) */
 buildBoard = function (pegs, hasTrap) {
