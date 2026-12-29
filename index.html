@@ -1852,18 +1852,40 @@ function setScreen(game) {
 function closeSheet() { $('ov').hidden = true; if (G) G.paused = false; }
 function openSheet(html, middle) { $('sheet').innerHTML = html; $('ov').className = 'voile' + (middle ? ' milieu' : ''); $('ov').hidden = false; if (G) G.paused = true; }
 /* ---------- carnet des parties, pour le back-office ---------- */
+// les parties ne partent en ligne que depuis un appareil qui a reçu la clé du carnet (lien #carnet=…) : la famille, personne d'autre
+const CARNET_PROJET = window.FRUBY_CARNET || 'fruby-985e9';
+const lireCle = () => { const c = /[#&]carnet=([a-z0-9]{12})(?![a-z0-9])/.exec(location.hash); if (c) { store.set('fruby-carnet', c[1]); history.replaceState(null, '', location.pathname + location.search); } };
+let envoiEnCours = false;
+async function envoyerParties() {
+  const cle = store.get('fruby-carnet', '');
+  if (!CARNET_PROJET || !cle || envoiEnCours) return;
+  envoiEnCours = true;
+  try {
+    const faites = new Set(store.get('fruby-envoyees', []));
+    for (const e of store.get('orbille-journal', [])) {
+      const id = String(e.date).replace(/\D/g, '') + (e.appareil === 'PC' ? '-pc' : '-tel');
+      if (faites.has(id)) continue;
+      const r = await fetch('https://firestore.googleapis.com/v1/projects/' + CARNET_PROJET + '/databases/(default)/documents/carnets/' + cle + '/parties?documentId=' + id,
+        {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({fields: {json: {stringValue: JSON.stringify(e)}}})});
+      if (!r.ok && r.status !== 409) break; // 409 : déjà arrivée ; sinon on réessaiera plus tard
+      faites.add(id); store.set('fruby-envoyees', [...faites].slice(-500));
+    }
+  } catch (e) {} finally { envoiEnCours = false; }
+}
 let suivi = {debut: 0, annulations: 0, indices: 0, note: true};
 function noter(gagne) {
   if (suivi.note || !suivi.debut || !G || G.cfg.demo) return; suivi.note = true;
   const e = {joueur, niveau: 0, nom: G.cfg.name, gagne: gagne ? 1 : 0, coups: G.coups, secondes: Math.round((Date.now() - suivi.debut) / 1000),
     annulations: suivi.annulations, indices: suivi.indices, appareil: /Mobi|iPhone|Android/.test(navigator.userAgent) ? 'téléphone' : 'PC', date: new Date().toISOString(),
-    abandon: G.over ? 0 : 1, depart: G.cfg.plateau || '', gestes: (suivi.gestes || []).join(' ')};
+    abandon: G.over ? 0 : 1, depart: G.cfg.plateau || '', gestes: (suivi.gestes || []).join(' '),
+    mode: suivi.mode || '', numero: suivi.numero || 0, solution: G.cfg.solution || 0};
   store.set('orbille-journal', store.get('orbille-journal', []).concat(e).slice(-400)); // gardé sur l’appareil, pour « Mon bilan »
   if (location.protocol === 'http:') fetch('essai', {method: 'POST', body: JSON.stringify(e)}).catch(() => {}); // seulement avec le lanceur du PC
+  envoyerParties();
 }
 function home() { noter(false); majAccueil(); levelIdx = -1; newGame({demo: true, colors: 5}); setScreen(false); closeSheet(); }
 function start(cfg, idx) {
-  noter(false); suivi = {debut: 0, annulations: 0, indices: 0, note: false};
+  noter(false); suivi = {debut: 0, annulations: 0, indices: 0, note: false, mode: idx === -2 ? enJeu.m : idx === -3 ? 'defi' : '', numero: idx === -2 ? enJeu.n + 1 : 0}; // noté au départ : enJeu change avant la partie suivante
   curCfg = cfg; levelIdx = idx; if (idx === -3) defiEnCours.premier = false; newGame(cfg); setScreen(true); closeSheet();
   $('lv-name').textContent = idx === -2 ? 'Niveau ' + (enJeu.n + 1) : idx === -3 ? 'Défi du ' + dateDite(defiEnCours.cle) : idx < 0 ? cfg.name : 'Niveau ' + (idx + 1);
   $('lv-sub').textContent = idx === -2 ? NIVEAUX_JEU[enJeu.m].nom : idx === -3 ? '' : idx < 0 ? 'Réglages libres' : '';
@@ -2123,6 +2145,7 @@ sheetJoueurs();
 }
 requestAnimationFrame(frame);
 })();
+lireCle(); envoyerParties(); addEventListener('online', envoyerParties); addEventListener('hashchange', () => { lireCle(); envoyerParties(); });
 </script><style>
 body.jeu .haut{flex:none!important;min-height:0!important;padding:calc(34px + env(safe-area-inset-top,0px)) 10px 0!important}
 body.jeu #top-game .barre{min-height:118px!important}
