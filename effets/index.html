@@ -2071,6 +2071,13 @@ buildBoard = function (pegs, hasTrap) {
     g.strokeStyle = g.fillStyle = MUR; g.lineWidth = 4; g.beginPath(); g.moveTo(-3, -5); g.lineTo(4, 0); g.lineTo(-3, 5); g.closePath(); g.stroke(); g.fill();
     g.restore();
   }
+  // les chevilles : une barrière fixe en travers du couloir, les fruits ne la franchissent pas
+  for (const [i, s] of pegs) {
+    const a = slotA(i, s), r0 = i ? milieu(i - 1) : 30, r1 = i < 2 ? milieu(i) : bord - 1.75;
+    g.save(); ombre(); trait(a, r0, r1, MUR, 15); g.restore();
+    const x = CX + Math.cos(a) * RR[i], y = CY + Math.sin(a) * RR[i];
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x, y, 3.5, 0, TAU); g.fill(); // le rivet
+  }
   return c;
 };
 {
