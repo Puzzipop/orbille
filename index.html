@@ -1446,6 +1446,7 @@ function way(i, m) {
   return i === EXIT.ring && s === EXIT.s && G.traps > 0 ? {exit: true} : null;
 }
 function send(i, m) {
+  if (m.color === STONE) { say('La noix ne s’aligne pas : fais un trio juste à côté d’elle.'); return true; }
   if (ouverture()) return evacuer(i, m);
   const w = way(i, m); if (!w) return false;
   beginCoup(); G.pre.moved = true; m.u = m.t = mod(Math.round(m.u), N[i]);
@@ -1810,9 +1811,9 @@ function updateHud() {
   majEtoiles();
   $('goals').innerHTML = G.goals.map(g => {
     const done = Math.min(g.done, g.n);
-    const lab = g.c === 'stone' ? 'Galets brisés' : (G.need === 4 ? 'Groupes de 4 billes' + (g.c === 'any' ? '' : ' ' + COLS[g.c].n) : 'Trios' + (g.c === 'any' ? '' : ' de billes ' + COLS[g.c].n)) + (g.ring === 2 ? ', grand anneau' : '');
+    const lab = g.c === 'stone' ? 'Noix cassées' : (G.need === 4 ? 'Groupes de 4 billes' + (g.c === 'any' ? '' : ' ' + COLS[g.c].n) : 'Trios' + (g.c === 'any' ? '' : ' de billes ' + COLS[g.c].n)) + (g.ring === 2 ? ', grand anneau' : '');
     // à trois objectifs, libellés courts : ils tiennent sur une ligne au lieu de passer sous le bandeau
-    const court = g.c === 'stone' ? 'Galets' : (g.c === 'any' ? (G.need === 4 ? 'Par 4' : 'Trios') : COLS[g.c].n[0].toUpperCase() + COLS[g.c].n.slice(1)) + (g.ring === 2 ? ' (grand)' : '');
+    const court = g.c === 'stone' ? 'Noix' : (g.c === 'any' ? (G.need === 4 ? 'Par 4' : 'Trios') : COLS[g.c].n[0].toUpperCase() + COLS[g.c].n.slice(1)) + (g.ring === 2 ? ' (grand)' : '');
     return '<div class="but' + (done >= g.n ? ' fait' : '') + '">' + (g.c === 'any' ? '<span class="tas">' + G.fruits.map(dot).join('') + '</span>' : dot(g.c)) + '<small>' + (G.goals.length > 2 ? court : lab) + '</small><b>' + done + ' / ' + g.n + '</b></div>';
   }).join('');
   $('b-undo').dataset.n = G.cfg.annulations == null ? '' : Math.max(0, restantes());
@@ -1822,7 +1823,7 @@ function updateHud() {
   $('lab-coups').textContent = G.cfg.coups ? ('Restants') : 'Coups';
   $('coups').textContent = G.cfg.coups ? Math.max(0, G.cfg.coups - G.coups) : G.coups;
   $('traps').textContent = G.traps >= 99 ? '∞' : G.traps;
-  $('hint').textContent = G.msgT > 0 ? G.msg : ouverture() ? 'Commence par toucher le fruit de ton choix : il s’en va' : G.cfg.tip || 'Réunis ' + G.need + ' fruits identiques côte à côte.';
+  $('hint').textContent = G.msgT > 0 ? G.msg : ouverture() ? 'Commence par toucher le fruit de ton choix : il s’en va' : G.rings.some(R => R.some(m => m.color === STONE)) ? 'Une noix casse si tu fais un trio juste à côté.' : G.cfg.tip || 'Réunis ' + G.need + ' fruits identiques côte à côte.';
   $('hint').classList.toggle('msg', G.msgT > 0);
 }
 function setScreen(game) {
@@ -1852,7 +1853,7 @@ function start(cfg, idx) {
   updateHud(); intro();
 }
 // le but en quelques mots : « 3 trios », « 2 groupes de 4 »
-const enBref = goals => goals.map(g => g.c === 'stone' ? g.n + (g.n > 1 ? ' galets' : ' galet') : g.n + (g.n > 1 ? ' trios' : ' trio') + (g.c === 'any' ? '' : ' ' + COLS[g.c].n)).join(' et ');
+const enBref = goals => goals.map(g => g.c === 'stone' ? g.n + ' noix' : g.n + (g.n > 1 ? ' trios' : ' trio') + (g.c === 'any' ? '' : ' ' + COLS[g.c].n)).join(' et ');
 const limite = cfg => cfg.annulations != null ? '<p class="bref">' + cfg.coups + ' coups, ' + cfg.annulations + ' annulations.</p>' : '';
 // la consigne du premier fruit, avec l’image de la sortie
 const depart = () => '<div class="depart">' + ico('sortie', '⬇') + '<p><b>Choisis un fruit et touche-le :</b> il sort du plateau. Ce trou te permet ensuite de déplacer les autres.</p></div>';
@@ -1975,6 +1976,7 @@ function sheetRules() {
   openSheet('<h2>Comment jouer</h2><ul class="regles">' +
     li('Le but', 'Réunir côte à côte, sur un même cercle, trois fruits identiques.', billes(0, 0, 0)) +
     li('Pour commencer', 'Le plateau est plein : touche le fruit de ton choix, il s’en va et laisse un trou.', billes(3, null, 1)) +
+    li('Les noix', 'Des obstacles : elles ne s’alignent pas. Pour en casser une, réussis un trio juste à côté d’elle, sur le même cercle.', billes(STONE, 0, 0, 0)) +
     li('Pousser', 'Pose le doigt sur un fruit et fais-le glisser le long de son cercle, comme une perle sur un fil. S’il en rencontre un autre, il le pousse devant lui.', pousser()) +
     li('Les passages', 'Les pointes violettes montrent les ouvertures entre les cercles. Quand un fruit devant un passage porte un point doré, la place est libre de l’autre côté.', passage()) +
     li('La sortie', 'En bas du grand cercle. Amène un fruit devant et touche-le : il quitte le plateau.', ico('sortie', '⬇')) +
