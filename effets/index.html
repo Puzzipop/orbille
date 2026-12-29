@@ -2144,8 +2144,8 @@ sheetJoueurs();
   if (LEVELS[k]) start(LEVELS[k], k);
 }
 requestAnimationFrame(frame);
-})();
 lireCle(); envoyerParties(); addEventListener('online', envoyerParties); addEventListener('hashchange', () => { lireCle(); envoyerParties(); });
+})();
 </script><style>
 body.jeu .haut{flex:none!important;min-height:0!important;padding:calc(34px + env(safe-area-inset-top,0px)) 10px 0!important}
 body.jeu #top-game .barre{min-height:118px!important}
